@@ -290,7 +290,63 @@ function setupCertificates() {
   gallery.querySelector('.cert-actions').hidden = count < 2;
   viewer.querySelectorAll('[data-step]').forEach(button => button.hidden = count < 2);
 
+  // Only the preview carousel rotates. A manual pause survives other interactions.
+  const toggle = gallery.querySelector('.cert-playback');
+  const counter = gallery.querySelector('.cert-actions span');
+  let timer;
+  let inView = false;
+  let hovered = false;
+  let touching = false;
+  let paused = !motion.matches;
+
+  function scheduleSlide() {
+    clearTimeout(timer);
+    const reading = gallery.querySelector(':focus-visible:not(.cert-playback)');
+    const play = count > 1 && inView && !document.hidden && !viewer.open &&
+      !paused && !hovered && !touching && !reading;
+    counter.setAttribute('aria-live', play ? 'off' : 'polite');
+    if (play) timer = setTimeout(() => step(1), 5000);
+  }
+
+  function setPaused(value) {
+    paused = value;
+    toggle.textContent = paused ? toggle.dataset.play : toggle.dataset.pause;
+    scheduleSlide();
+  }
+  toggle.onclick = () => setPaused(!paused);
+  motion.addEventListener('change', () => {
+    if (!motion.matches) setPaused(true);
+  });
+  const visibility = new IntersectionObserver(([entry]) => {
+    inView = entry.isIntersecting;
+    scheduleSlide();
+  });
+  visibility.observe(list);
+  document.addEventListener('visibilitychange', scheduleSlide);
+  gallery.addEventListener('pointerenter', event => {
+    if (event.pointerType !== 'touch') hovered = true;
+    scheduleSlide();
+  });
+  gallery.addEventListener('pointerleave', event => {
+    if (event.pointerType !== 'touch') hovered = false;
+    scheduleSlide();
+  });
+  gallery.addEventListener('touchstart', () => {
+    touching = true;
+    scheduleSlide();
+  }, { passive: true });
+  function releaseTouch(event) {
+    touching = event.touches.length > 0;
+    scheduleSlide();
+  }
+  gallery.addEventListener('touchend', releaseTouch);
+  gallery.addEventListener('touchcancel', releaseTouch);
+  gallery.addEventListener('focusin', scheduleSlide);
+  gallery.addEventListener('focusout', () => queueMicrotask(scheduleSlide));
+  setPaused(paused);
+
   function select(index, direction = 0) {
+    scheduleSlide();
     selected = (index + count) % count;
     const card = certificates[selected];
     const label = card.querySelector('strong').textContent;
@@ -343,6 +399,7 @@ function setupCertificates() {
   // Native swipe scrolling on the preview strip, horizontal gestures in the viewer.
   list.addEventListener('scroll', () => {
     if (viewer.open) return;
+    scheduleSlide();
     const nearest = certificates.reduce((best, card, i) =>
       Math.abs(list.scrollLeft - card.offsetLeft) <
       Math.abs(list.scrollLeft - certificates[best].offsetLeft) ? i : best, 0);

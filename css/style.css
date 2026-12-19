@@ -615,3 +615,10 @@ summary::-webkit-details-marker { display: none }
   .thumbnails button { transition: transform .2s, box-shadow .2s }
   .thumbnails button:is(:focus-visible, :hover) { transform: translateY(-3px) }
 }
+
+.certificate-gallery .cert-actions { gap: clamp(.5rem, 2vw, 1rem) }
+.cert-actions .cert-playback {
+  width: 5.5rem; border-radius: 2rem; border: 1px solid var(--plum);
+  background: var(--cream); color: var(--plum); font-size: .93rem;
+}
+.cert-actions .cert-playback:hover { background: #fce0e5 }
