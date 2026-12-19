@@ -2,7 +2,7 @@ const menu = document.querySelector('.menu');
 const nav = document.querySelector('nav');
 const links = [...nav.querySelectorAll('a')];
 const sections = links.map(link => document.querySelector(link.hash));
-const desktop = matchMedia('(min-width: 62rem)');
+const desktop = matchMedia('(min-width: 70rem)');
 
 function setMenu(open) {
   menu.hidden = desktop.matches;
@@ -54,11 +54,7 @@ document.addEventListener('click', event => {
 const dialog = document.querySelector('dialog');
 const heading = dialog.querySelector('h2');
 const content = dialog.querySelector('.content');
-const controls = dialog.querySelector('.controls');
 let opener;
-const gallery = [...document.querySelectorAll('#design figure')];
-let current = 0;
-
 dialog.querySelector('.close').onclick = () => dialog.close();
 dialog.addEventListener('close', () => {
   if (dialog.open) return;
@@ -70,7 +66,6 @@ dialog.addEventListener('close', () => {
 document.querySelectorAll('#projects article').forEach(card => {
   card.querySelector('button').onclick = () => {
     opener = card.querySelector('button');
-    controls.hidden = true;
     heading.textContent = card.querySelector('h3').textContent;
     const preview = card.firstElementChild.cloneNode(true);
     const summary = card.querySelector('p').cloneNode(true);
@@ -81,40 +76,35 @@ document.querySelectorAll('#projects article').forEach(card => {
   };
 });
 
-// The lightbox uses the same images and captions as the gallery.
-function showSlide(index) {
-  const previous = current;
-  current = (index + gallery.length) % gallery.length;
-  const figure = gallery[current];
-  const image = figure.querySelector('img').cloneNode(true);
-  image.style.setProperty('--slide-from', !dialog.open ? '0px' : index < previous ? '-24px' : '24px');
-  image.loading = 'eager';
-  heading.textContent = figure.querySelector('h3').textContent;
-  content.replaceChildren(image, figure.querySelector('p').cloneNode(true),
-    figure.querySelector('strong').cloneNode(true));
-  controls.hidden = false;
-  const counter = controls.querySelector('span');
-  const title = document.createElement('span');
-  title.className = 'visually-hidden';
-  title.textContent = heading.textContent + ' ';
-  counter.replaceChildren(title, (current + 1) + ' / ' + gallery.length);
-  dialog.scrollTop = 0;
-}
-
-gallery.forEach((figure, index) => {
-  figure.querySelector('button').onclick = () => {
-    opener = figure.querySelector('button');
-    showSlide(index);
-    dialog.showModal();
+// Filter by collaboration type without leaving the project list.
+const filters = document.querySelectorAll('[data-filter]');
+filters.forEach(button => {
+  button.onclick = () => {
+    filters.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+    document.querySelectorAll('#projects article').forEach(card => {
+      card.hidden = button.dataset.filter !== 'all' && card.dataset.kind !== button.dataset.filter;
+    });
   };
 });
-document.querySelector('#previous').onclick = () => showSlide(current - 1);
-document.querySelector('#next').onclick = () => showSlide(current + 1);
-dialog.addEventListener('keydown', event => {
-  if (controls.hidden) return;
-  if (event.key === 'ArrowLeft') showSlide(current - 1);
-  if (event.key === 'ArrowRight') showSlide(current + 1);
-});
+
+const copyEmail = document.querySelector('.copy-email');
+const originalLabel = copyEmail.textContent;
+let resetLabel;
+copyEmail.onclick = async () => {
+  const email = document.querySelector('a[href^="mailto:"]');
+  try {
+    await navigator.clipboard.writeText(email.textContent);
+    copyEmail.textContent = copyEmail.dataset.done;
+  } catch {
+    const range = document.createRange();
+    range.selectNodeContents(email);
+    window.getSelection().removeAllRanges();
+    window.getSelection().addRange(range);
+    copyEmail.textContent = copyEmail.dataset.fallback;
+  }
+  clearTimeout(resetLabel);
+  resetLabel = setTimeout(() => copyEmail.textContent = originalLabel, 2400);
+};
 
 // Animate only on entry. Content stays visible without JavaScript.
 if (window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
@@ -126,7 +116,7 @@ if (window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
       }
     });
   });
-  document.querySelectorAll('.band h2, article, figure, .timeline').forEach(item => observer.observe(item));
+  document.querySelectorAll('.band h2, article, .roles details, .credential, .timeline').forEach(item => observer.observe(item));
 }
 
 // Turn the photograph over with a tap, click, Enter or Space.
@@ -152,21 +142,4 @@ flip.addEventListener('pointermove', event => {
   const y = (event.clientY - box.top) / box.height - 0.5;
   portrait.style.setProperty('--pitch', -y * 10 + 'deg');
   portrait.style.setProperty('--yaw', x * 12 + 'deg');
-});
-
-// Horizontal swipes change slides. Vertical scrolling and pinch zoom stay native.
-let start;
-content.addEventListener('touchstart', event => {
-  start = !controls.hidden && event.touches.length === 1 ? event.touches[0] : null;
-}, { passive: true });
-content.addEventListener('touchcancel', () => { start = null; });
-content.addEventListener('touchend', event => {
-  if (!start || controls.hidden) return;
-  const end = event.changedTouches[0];
-  const dx = end.clientX - start.clientX;
-  const dy = end.clientY - start.clientY;
-  start = null;
-  if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.5) {
-    showSlide(current + (dx < 0 ? 1 : -1));
-  }
 });

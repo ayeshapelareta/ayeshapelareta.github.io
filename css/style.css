@@ -28,7 +28,7 @@
   --serif: "Cormorant Garamond", Georgia, serif;
 }
 * { box-sizing: border-box }
-body, h1, h2, h3, figure, p { margin: 0 }
+body, h1, h2, h3, p { margin: 0 }
 html { scroll-padding-top: var(--header) }
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth }
@@ -177,15 +177,12 @@ nav .button svg { transform: rotate(-10deg) }
 /* Section layouts */
 .band { padding-block: var(--section) }
 
-#design { background: #f8e3e6 }
-#education { background: #efe7f6 }
-#contact { background: #fbe6eb }
 h2 { text-align: center; font-size: clamp(2.5rem, 4.2vw, 3.6rem); letter-spacing: -.035em; margin-bottom: 2rem }
 h2::before, h2::after { content: "✦" / ""; font-size: .38em; color: #b14462; vertical-align: middle; margin: 0 .85em }
 h3 { font-size: 1.8rem; margin-bottom: .6rem }
 p + p, .band .button + p { margin-top: 1rem }
 .grid { display: grid; gap: var(--gap) }
-article, figure { padding: var(--gap); background: #fffdf9; border: 1px solid var(--pink); border-radius: 24px; box-shadow: var(--shadow) }
+article { padding: var(--gap); background: #fffdf9; border: 1px solid var(--pink); border-radius: 24px; box-shadow: var(--shadow) }
 .screen { display: grid; place-items: center; aspect-ratio: 2; border-radius: 14px; background: var(--lilac); margin-bottom: var(--space) }
 .grid > :nth-child(even) .screen { background: #f8e3e6 }
 article span { display: inline-block; background: var(--mint); border-radius: 2rem; padding: .3rem .85rem; margin-block: .25rem }
@@ -202,9 +199,9 @@ footer { font-size: .87rem; padding: 2rem 0 calc(2rem + env(safe-area-inset-bott
   .tagline { margin-inline: 0 }
 
 }
-@media (min-width: 62rem) {
+@media (min-width: 70rem) {
   :root { --header: calc(5.5rem + env(safe-area-inset-top)) }
-  nav { position: static; flex-direction: row; gap: clamp(1rem, 2.35vw, 2.25rem); padding: 0; overflow: visible; box-shadow: none; font-size: .95rem }
+  nav { position: static; flex-direction: row; gap: clamp(1rem, 1.85vw, 2.25rem); padding: 0; overflow: visible; box-shadow: none; font-size: .95rem }
   nav a { padding-inline: 0 }
   nav .button { padding: .73rem 1.35rem }
 
@@ -216,7 +213,7 @@ footer { font-size: .87rem; padding: 2rem 0 calc(2rem + env(safe-area-inset-bott
   .narrow p { font-size: 1.125rem }
 }
 
-/* Project cards and gallery */
+/* Project cards */
 button, summary { cursor: pointer; font: inherit; color: var(--plum); font-weight: 750 }
 button { padding: 0; background: none; border: none }
 summary, #skills article p { margin-top: 1rem }
@@ -234,21 +231,16 @@ summary, #skills article p { margin-top: 1rem }
 .details { display: flex; align-items: center; gap: .6rem; margin-top: auto; min-height: 44px }
 .details svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2 }
 .details::after { content: ""; position: absolute; inset: 0; border-radius: 24px }
-#projects article:is(:hover,:focus-within), figure:is(:hover,:focus-within) {
+#projects article:is(:hover,:focus-within) {
   border-color: var(--plum);
   box-shadow: 0 10px 26px #721b331c;
 }
-figure button { display: grid; width: 100%; aspect-ratio: 1.6; border-radius: 14px; overflow: hidden; cursor: zoom-in; background: var(--lilac) }
-figure img { width: 100%; height: 100%; min-height: 0; object-fit: cover; object-position: top }
-figure button:has(img[width="390"]) { aspect-ratio: 1.2; padding: 1rem 0 0 }
-figure img[width="390"] { width: 60%; margin: auto; border-radius: 14px 14px 0 0; box-shadow: var(--shadow) }
-figcaption { margin-top: 1rem }
 strong { display: block; font-size: .92rem; margin-top: .6rem; color: var(--plum) }
 .note { margin-top: 2rem; text-align: center }
 #contact a { padding-block: .5rem }
 #contact a:hover, footer a:hover { text-decoration-thickness: 3px }
 
-/* Project details and lightbox */
+/* Project details */
 body:has(dialog[open]) { overflow: hidden }
 dialog {
   width: min(92vw, 760px);
@@ -261,7 +253,7 @@ dialog {
   overscroll-behavior: contain;
 }
 dialog::backdrop { background: #302036aa }
-.toolbar, .controls {
+.toolbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -277,19 +269,13 @@ dialog::backdrop { background: #302036aa }
 .close:hover { background: var(--lavender) }
 .content { padding: 0 5% 1.5rem; overflow-wrap: anywhere }
 .content h3 { font: 800 1rem/1.65 "Nunito Sans", sans-serif; color: var(--plum); margin: 1rem 0 .25rem }
-dialog:has(.controls:not([hidden])) { width: min(94vw, 1080px) }
-.controls { bottom: 0 }
-.controls button { padding: .75rem 1rem; font-size: .93rem }
-dialog:has(.controls:not([hidden])) .content { padding-bottom: 0 }
-dialog:has(.controls:not([hidden])) img { max-height: 52dvh; object-fit: contain }
 @media (prefers-reduced-motion: no-preference) {
   @keyframes enter {
     from { transform: translateY(12px) }
     to { transform: none }
   }
   .arrive { animation: enter .45s ease-out }
-  figure img, .details svg { transition: transform .25s }
-  figure button:hover img { transform: scale(1.025) }
+  .details svg { transition: transform .25s }
   #projects article:hover svg { transform: translateX(5px) }
 }
 
@@ -304,12 +290,10 @@ dialog { scroll-padding-block: 6rem }
 .band { overflow-wrap: anywhere }
 @media (max-width: 30rem) {
   .toolbar h2 { font-size: 1.55rem }
-  .controls button { padding-inline: .75rem }
   h2::before, h2::after { margin-inline: .4em }
   #education h2::before, #education h2::after { content: none }
 }
 @media (max-height: 32rem) {
-  .controls, .toolbar { padding-block: .4rem }
   .toolbar h2 { font-size: 1.5rem }
 }
 .visually-hidden {
@@ -346,7 +330,6 @@ dialog { scroll-padding-block: 6rem }
 .portrait.is-open .print { transform: rotate(-3deg) rotateY(180deg) }
 .is-open .flip { transform: rotate(-3deg) }
 .cherries,.glints,.doodle { pointer-events: none }
-dialog:has(.controls:not([hidden])) .content img { touch-action: pan-y pinch-zoom }
 
 @media (prefers-reduced-motion: no-preference) {
   @keyframes write { from { clip-path: inset(-30% 100% -40% -20%) } to { clip-path: inset(-30% -20% -40% -20%) } }
@@ -368,16 +351,108 @@ dialog:has(.controls:not([hidden])) .content img { touch-action: pan-y pinch-zoo
   .portrait:not(.is-open):focus-within .print { transform: rotate(2deg) }
   .flip, .flip svg { transition: transform .45s, background .25s }
   .flip[aria-expanded=true] svg { transform: rotate(180deg) }
-  .button, #projects article, figure { transition: translate .24s, box-shadow .24s, background .24s }
-  :is(.button, #projects article, figure):focus-within { translate: 0 -3px }
+  .button, #projects article { transition: translate .24s, box-shadow .24s, background .24s }
+  :is(.button, #projects article):focus-within { translate: 0 -3px }
   .button:active { translate: 0 1px }
   dialog[open], details[open] ul { animation: appear .22s ease-out }
   .content { overflow-x: clip }
   dialog[open] .content img { animation: slide .26s ease-out }
-  @media (max-width: 61.99rem) { nav:not([hidden]) { animation: appear .18s ease-out } }
+  @media (max-width: 69.99rem) { nav:not([hidden]) { animation: appear .18s ease-out } }
   @media (hover: hover) {
     .portrait:not(.is-open):hover .print { transform: rotate(2deg) rotateX(var(--pitch,0deg)) rotateY(var(--yaw,0deg)) }
-    .button:hover, #projects article:hover, figure:hover { translate: 0 -4px }
+    .button:hover, #projects article:hover { translate: 0 -4px }
     .logo:hover svg { animation: shimmer .5s }
   }
+}
+
+/* Stationery details shared across the portfolio */
+.hand { color: #9c2847; font: 400 1.75rem/1.25 Caveat, cursive }
+#about .about-link {
+  display: inline-flex; align-items: center; gap: .7rem; color: var(--cream);
+  margin-top: 1.6rem; text-decoration-color: var(--pink); text-underline-offset: .4rem;
+}
+.about-link svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.6; transform: rotate(45deg) }
+.about-link:focus-visible { outline-color: var(--cream) }
+#projects .wrap, #skills .wrap { max-width: 1030px }
+.filters { display: flex; justify-content: center; margin: 0 auto 3rem; gap: .4rem }
+.filters button, .copy-email {
+  border-radius: 2rem; min-height: 44px; padding: .6rem clamp(.8rem,2vw,1.4rem);
+  border: 1px solid #b96b7c; font-size: .92rem;
+}
+.filters button:hover, .copy-email:hover { background: #fce0e5 }
+.filters button[aria-pressed=true] { background: var(--plum); color: white; border-color: var(--plum) }
+#projects .grid { gap: 2.6rem 2rem }
+#projects article { border-radius: 8px; box-shadow: 0 6px 18px #721b3310 }
+#projects article::before, .timeline::before, #skills article::before {
+  content: ""; position: absolute; width: 98px; height: 26px; top: -13px; left: calc(50% - 49px);
+  background: repeating-linear-gradient(90deg,#c536573d 0 7px,transparent 7px 14px),
+              repeating-linear-gradient(#c536573d 0 7px,transparent 7px 14px), #ffe4e9eb;
+  transform: rotate(-5deg); pointer-events: none;
+}
+#projects article:nth-child(even)::before { transform: rotate(5deg) }
+#projects .sensor, .content .sensor {
+  background: radial-gradient(ellipse at top right,#9c4966,#54132b);
+  align-content: center; color: var(--cream); padding: 1rem;
+}
+.sensor svg { width: 54% }
+.sensor strong { color: inherit; text-align: center; font: 400 clamp(1.15rem,2vw,1.65rem)/1.1 Caveat, cursive }
+#experience, #contact {
+  background: repeating-linear-gradient(90deg,#bc436211 0 15px,transparent 15px 30px),
+              repeating-linear-gradient(#bc436211 0 15px,transparent 15px 30px), #fcebee;
+}
+.experience-layout { display: grid; gap: 2rem; max-width: 1050px; text-align: center; align-items: center }
+.experience-layout h2 { margin-bottom: .5rem }
+.experience-layout img { margin-top: 1rem; transform: rotate(10deg) }
+.roles { text-align: left; background: #fffaf6; padding: .6rem 5%; box-shadow: 0 9px 25px #721b3310 }
+.roles details + details { border-top: 1px dashed #bf7686 }
+.band summary {
+  display: flex; gap: .5rem; align-items: center; justify-content: space-between;
+  min-height: 46px; list-style: none; padding-block: .6rem;
+}
+summary::-webkit-details-marker { display: none }
+.band summary::after { content: "+" / ""; color: #a32d4c; font: 400 1.7rem/1 "Nunito Sans",sans-serif }
+.band details[open] summary::after { transform: rotate(45deg) }
+.roles summary { display: block; position: relative; padding: 1.5rem 2rem 1.5rem 0; margin: 0; font: 700 clamp(1.5rem,2.5vw,2rem)/1.15 var(--serif) }
+.roles summary::after { position: absolute; right: .2rem; top: calc(50% - .85rem) }
+.roles span { display: block; margin-bottom: .45rem; color: #9c2847; font: 750 .8rem/1.5 "Nunito Sans",sans-serif; letter-spacing: .05em }
+.roles p { padding-bottom: 1.5rem }
+#skills article { position: relative; border-radius: 3px; background: #fffdf8; border: 0; box-shadow: 0 6px 15px #721b3314 }
+#skills .grid { gap: 2rem; margin-top: 3rem; align-items: start }
+#skills article::before { top: -9px; left: auto; right: 16px; width: 55px; height: 22px; transform: rotate(12deg) }
+#skills article:nth-child(2)::before, #skills article:nth-child(3)::before { background: #dfc8e7; transform: rotate(-12deg) }
+#skills summary { border-top: 1px dashed var(--pink); margin-top: 1.3rem; font-size: .95rem }
+#education { background: #f5e7f2 }
+.timeline { position: relative; padding: clamp(1.5rem,5vw,3rem); background: #fffbf6; border: 0; box-shadow: var(--shadow) }
+.timeline h3 { margin-top: 1rem; font-size: 2rem }
+.timeline h3::before { content: none }
+.timeline ul { padding-left: 1.25rem }
+.timeline li { margin: .5rem 0 }
+.timeline li::marker { color: #a32d4c }
+.credential { display: flex; text-align: left; align-items: start; padding: 1.6rem; gap: 1rem; outline: 1px solid #d8a2a9; outline-offset: -8px; border: 1px solid #bd7888; background: #fffcf8 }
+.credential > div { flex: 1 }
+.credential svg { stroke: currentColor; color: var(--plum); fill: none; stroke-width: 1.8; max-width: 22% }
+#contact .narrow { position: relative; max-width: 780px; padding: 3rem 4%; background: #fffaf6; border: 1px solid var(--pink); box-shadow: 5px 6px 0 #f7cdd6,0 14px 32px #721b3317 }
+#contact h2 { margin-bottom: .7rem }
+.stamp { position: absolute; top: 1rem; right: 1rem; border: 3px dotted var(--pink); padding: .35rem; transform: rotate(9deg) }
+#contact .actions { margin-top: 1.4rem }
+#contact a.button { min-height: 46px; padding-inline: .9rem; font-size: .94rem }
+@media(min-width: 56rem) {
+  .experience-layout { grid-template-columns: 39% 1fr }
+}
+@media(max-width: 55.99rem) {
+  .experience-layout img { display: none }
+}
+@media(max-width: 40rem) {
+  .stamp { position: static; width: 64px; height: auto; margin-bottom: .5rem }
+  #contact .narrow { padding-block: 1.6rem }
+  #contact a.button { font-size: .84rem; padding-inline: .65rem }
+  .filters button { padding-inline: .75rem }
+  #certifications h2::before, #certifications h2::after { content: none }
+}
+@media(prefers-reduced-motion: no-preference) {
+  .band summary::after, .about-link svg, .stamp, .experience-layout img { transition: transform .3s ease }
+  .band details[open] p { animation: enter .25s ease }
+  .about-link:hover svg { transform: translate(3px,3px) rotate(45deg) }
+  #contact .narrow:hover .stamp, .experience-layout:focus-within img { transform: rotate(-8deg) }
+  #projects article:has(.details:focus-visible) { translate: 0 -3px }
 }

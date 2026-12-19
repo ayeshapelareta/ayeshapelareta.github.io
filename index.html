@@ -38,7 +38,7 @@
         <a href="#home" aria-current="location">Home</a>
         <a href="#about">About</a>
         <a href="#projects">Projects</a>
-        <a href="#design">Design Work</a>
+        <a href="#experience">Experience</a>
         <a href="#skills">Skills</a>
         <a href="#education">Education</a>
 
@@ -91,14 +91,20 @@
         <h2>About Me</h2>
         <p>I am a fourth-year Information Technology student at the University of Cebu - Banilad in Cebu City, Philippines.</p>
         <p>I design web interfaces around the decisions people need to make, from finding a pickleball game in Cebu to choosing a plant for their home.</p>
+        <a class="about-link" href="#experience">Explore my experience <svg aria-hidden="true"><use href="#arrow"/></svg></a>
 
       </div>
     </section>
     <section id="projects" class="band" tabindex="-1">
       <div class="wrap">
         <h2>Selected Projects</h2>
+        <div class="filters" role="group" aria-label="Filter projects">
+          <button aria-pressed="true" data-filter="all">All projects</button>
+          <button aria-pressed="false" data-filter="solo">Solo</button>
+          <button aria-pressed="false" data-filter="team">Team</button>
+        </div>
         <div class="grid">
-          <article>
+          <article data-kind="team">
             <img src="assets/suitup.jpg" loading="lazy" width="1280" height="800" alt="SuitUp costume rental homepage with a booking prompt">
             <span>Team capstone</span>
             <h3>SuitUp</h3>
@@ -116,7 +122,7 @@
 </div>
             </template>
           </article>
-          <article>
+          <article data-kind="solo">
             <img src="assets/zero02.jpg" loading="lazy" width="1280" height="800" alt="ZERO02 pickleball homepage with options to find a game or explore courts">
             <span>Solo project</span>
             <h3>ZERO02</h3>
@@ -134,7 +140,7 @@
 </div>
             </template>
           </article>
-          <article>
+          <article data-kind="solo">
             <img src="assets/sproutin.jpg" loading="lazy" width="1280" height="800" alt="SproutIN homepage introducing the plant matcher">
             <span>Solo project</span>
             <h3>SproutIN</h3>
@@ -152,8 +158,17 @@
 </div>
             </template>
           </article>
-          <article>
-            <div class="screen"><strong>Light and temperature monitoring</strong></div>
+          <article data-kind="team">
+            <div class="screen sensor">
+              <svg viewBox="0 0 200 86" width="180" aria-hidden="true">
+                <path d="M77 8A34 34 0 1 0 105 62A37 37 0 0 1 77 8Z" fill="#f7bacb"/>
+                <use href="#star" x="89" y="9" width="20" height="28" fill="#fff6f1"/>
+                <use href="#star" x="30" y="29" width="11" height="18" fill="#fff6f1"/>
+                <path d="M132 47V15a10 10 0 0 1 20 0v32a18 18 0 1 1-20 0ZM142 28V62M158 18h12m-12 10h7m-7 10h12" fill="none" stroke="#fff6f1" stroke-width="4" stroke-linecap="round"/>
+                <circle cx="142" cy="62" r="9" fill="#f7bacb"/>
+              </svg>
+              <strong>Light &amp; temperature monitoring</strong>
+            </div>
             <span>Android App (APK)</span>
             <h3>DarkTemp</h3>
             <p>I worked on a system that monitors ambient temperature and detects light and darkness.</p>
@@ -171,52 +186,27 @@
         </div>
       </div>
     </section>
-    <section id="design" class="band" tabindex="-1">
-      <div class="wrap">
-        <h2>Design Work</h2>
-        <div class="grid">
-          <figure>
-            <button type="button" aria-haspopup="dialog" aria-label="Enlarge ZERO02 desktop view">
-              <img src="assets/zero02.jpg" loading="lazy" width="1280" height="800" alt="ZERO02 desktop homepage showing game and court search options">
-            </button>
-            <figcaption>
-              <h3>ZERO02 · Desktop</h3>
-              <p>I made it easy for players to find a game or explore nearby courts.</p>
-              <strong>UI/UX designer and developer</strong>
-            </figcaption>
-          </figure>
-          <figure>
-            <button type="button" aria-haspopup="dialog" aria-label="Enlarge SproutIN desktop view">
-              <img src="assets/sproutin.jpg" loading="lazy" width="1280" height="800" alt="SproutIN desktop homepage showing the plant finder">
-            </button>
-            <figcaption>
-              <h3>SproutIN · Desktop</h3>
-              <p>I introduced plant matching as the first step for new plant owners.</p>
-              <strong>UI/UX designer and developer</strong>
-            </figcaption>
-          </figure>
-          <figure>
-            <button type="button" aria-haspopup="dialog" aria-label="Enlarge ZERO02 mobile view">
-              <img src="assets/zero02-mobile.jpg" loading="lazy" width="390" height="844" alt="ZERO02 mobile homepage showing game and court search options">
-            </button>
-            <figcaption>
-              <h3>ZERO02 · Mobile</h3>
-              <p>I kept both actions side by side above the court illustration.</p>
-              <strong>UI/UX designer and developer</strong>
-            </figcaption>
-          </figure>
-          <figure>
-            <button type="button" aria-haspopup="dialog" aria-label="Enlarge SproutIN mobile view">
-              <img src="assets/sproutin-mobile.jpg" loading="lazy" width="390" height="844" alt="SproutIN mobile homepage showing the plant finder">
-            </button>
-            <figcaption>
-              <h3>SproutIN · Mobile</h3>
-              <p>I placed the plant finder above the illustration and grouped navigation in a menu.</p>
-              <strong>UI/UX designer and developer</strong>
-            </figcaption>
-          </figure>
+    <section id="experience" class="band" tabindex="-1">
+      <div class="wrap experience-layout">
+        <div>
+          <h2>Experience</h2>
+          <p class="hand">My project roles</p>
+          <img src="assets/cherries.svg" width="108" height="104" loading="lazy" alt="">
         </div>
-
+        <div class="roles">
+          <details open>
+            <summary><span>SuitUp · Team capstone</span>Website UI/UX Designer</summary>
+            <p>I worked with my capstone team on the web interface for a costume rental platform in Cebu City. I focused on the website’s layout and user experience.</p>
+          </details>
+          <details>
+            <summary><span>ZERO02 &amp; SproutIN · Independent projects</span>Designer &amp; Developer</summary>
+            <p>I took both sites from interface design through development and deployment. On ZERO02, I placed game and court searches side by side. On SproutIN, I made plant matching the starting point for beginners.</p>
+          </details>
+          <details>
+            <summary><span>DarkTemp · ELDROID2</span>Cloud &amp; Firebase Developer</summary>
+            <p>I handled cloud and Firebase development on a four-person team. Our Android app connects light and temperature readings to a history of sensor data and alerts.</p>
+          </details>
+        </div>
       </div>
     </section>
     <section id="skills" class="band" tabindex="-1">
@@ -226,22 +216,22 @@
           <article>
             <h3>Core Strength</h3>
             <span>Website UI/UX design</span> <span>Interface layout</span> <span>Visual hierarchy</span> <span>User-centered design</span>
-
+            <details><summary>How I use these skills</summary><p>I used visual hierarchy on ZERO02 to make finding a game and exploring courts easy to spot on a phone.</p></details>
           </article>
           <article>
             <h3>Working Knowledge</h3>
             <span>Basic graphic design</span> <span>Publication materials</span>
-
+            <details><summary>How I use these skills</summary><p>I use layout, type, and spacing to organize information in publication materials.</p></details>
           </article>
           <article>
             <h3>Foundational</h3>
             <span>Programming</span> <span>Web development</span> <span>Database fundamentals</span>
-
+            <details><summary>How I use these skills</summary><p>I applied database concepts to sensor data in DarkTemp and built web interfaces for my independent projects.</p></details>
           </article>
           <article>
             <h3>Productivity</h3>
             <span>Basic Microsoft Office</span> <span>Excel</span>
-
+            <details><summary>How I use these skills</summary><p>I use basic Excel tools to organize information in rows and columns.</p></details>
           </article>
         </div>
       </div>
@@ -249,10 +239,10 @@
     <section id="education" class="band" tabindex="-1">
       <div class="wrap narrow">
         <h2>Education</h2>
-        <div class="timeline">
+        <div class="timeline"><span class="hand">Expected graduation · 2027</span>
           <h3>Bachelor of Science in Information Technology</h3>
           <p>College of Computer Studies, University of Cebu - Banilad</p>
-          <p>I am in the second semester of my fourth year and expect to graduate in 2027.</p>
+          <p>I am in the second semester of my fourth year.</p>
 
           <details>
             <summary>Relevant coursework</summary>
@@ -278,18 +268,15 @@
         <button class="close" autofocus aria-label="Close dialog">×</button>
       </div>
       <div class="content"></div>
-      <div class="controls" hidden>
-        <button class="button outline" id="previous">Previous</button>
-        <span aria-live="polite" aria-atomic="true"></span>
-        <button class="button outline" id="next">Next</button>
-      </div>
     </dialog>
     <section id="contact" class="band" tabindex="-1">
       <div class="wrap narrow">
+        <img class="stamp" alt="" src="assets/cherries.svg" width="84" height="80" loading="lazy">
         <h2>Contact Me</h2>
         <p>Cebu City, Philippines</p>
         <div class="actions">
-          <a href="mailto:pelaretaayesha@gmail.com">pelaretaayesha@gmail.com</a>
+          <a class="button" href="mailto:pelaretaayesha@gmail.com"><svg aria-hidden="true"><use href="#mail"/></svg>pelaretaayesha@gmail.com</a>
+          <button class="copy-email" aria-live="polite" data-done="Email copied" data-fallback="Email selected">Copy email</button>
           <a href="https://www.linkedin.com/in/ayesha-mae-pelareta-550767444">LinkedIn</a>
           <a href="https://github.com/YesHSHERR-14">GitHub</a>
         </div>
