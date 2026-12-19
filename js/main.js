@@ -127,18 +127,64 @@ const portrait = document.querySelector('.portrait');
 const flip = portrait.querySelector('.flip');
 const motion = matchMedia('(prefers-reduced-motion: no-preference)');
 
-function turnPhoto(open) {
+// Each visit to the back of the photo shows the next handwritten note.
+const notes = [...portrait.querySelectorAll('.back p')];
+const printCard = portrait.querySelector('.print');
+let noteIndex = -1;
+let startX = null;
+let drag = 0;
+let turns = 0;
+let ignoreClick = false;
+
+function turnPhoto(open, direction = 1) {
+  if (open === portrait.classList.contains('is-open')) return;
+  turns += direction;
+  printCard.style.setProperty('--turn', turns * 180 + 'deg');
+  if (open) {
+    noteIndex = (noteIndex + 1) % notes.length;
+    notes.forEach((note, i) => note.hidden = i !== noteIndex);
+  }
   portrait.classList.toggle('is-open', open);
   flip.setAttribute('aria-expanded', String(open));
+  flip.setAttribute('aria-label', open ? flip.dataset.close : flip.dataset.open);
   portrait.querySelector('.front').setAttribute('aria-hidden', String(open));
   portrait.querySelector('.back').setAttribute('aria-hidden', String(!open));
 }
 
-flip.addEventListener('click', () => turnPhoto(!portrait.classList.contains('is-open')));
+flip.addEventListener('click', event => {
+  if (ignoreClick && event.detail) {
+    event.stopPropagation();
+    return;
+  }
+  turnPhoto(!portrait.classList.contains('is-open'));
+});
 flip.addEventListener('keydown', event => {
   if (event.key === 'Escape') turnPhoto(false);
 });
+
+// Follow horizontal drags while leaving vertical scrolling to the browser.
+flip.addEventListener('pointerdown', event => {
+  if (!event.isPrimary || event.button !== 0) return;
+  ignoreClick = false;
+  drag = 0;
+  startX = event.clientX;
+  flip.setPointerCapture(event.pointerId);
+});
+
 flip.addEventListener('pointermove', event => {
+  if (!event.isPrimary) return;
+  if (startX !== null) {
+    const delta = event.clientX - startX;
+    if (Math.abs(delta) < 8 && !ignoreClick) return;
+    ignoreClick = true;
+    drag = Math.max(-1, Math.min(1, delta / flip.offsetWidth));
+    if (motion.matches) {
+      const angle = turns * 180;
+      printCard.classList.add('dragging');
+      printCard.style.transform = 'rotateY(' + (angle + drag * 165) + 'deg)';
+    }
+    return;
+  }
   if (event.pointerType !== 'mouse' || !motion.matches) return;
   const box = flip.getBoundingClientRect();
   const x = (event.clientX - box.left) / box.width - 0.5;
@@ -146,6 +192,22 @@ flip.addEventListener('pointermove', event => {
   portrait.style.setProperty('--pitch', -y * 10 + 'deg');
   portrait.style.setProperty('--yaw', x * 12 + 'deg');
 });
+
+function endDrag(event) {
+  if (!event.isPrimary || startX === null) return;
+  startX = null;
+  const changeSide = event.type === 'pointerup' && Math.abs(drag) > .16;
+  if (changeSide) {
+    turnPhoto(!portrait.classList.contains('is-open'), Math.sign(drag));
+    celebrate(flip);
+  }
+  printCard.style.removeProperty('transform');
+  printCard.classList.remove('dragging');
+}
+flip.addEventListener('pointerup', endDrag);
+flip.addEventListener('pointercancel', endDrag);
+flip.addEventListener('lostpointercapture', endDrag);
+
 
 // Small hearts and stars scatter from a tap or keyboard activation.
 function celebrate(target) {

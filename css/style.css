@@ -306,7 +306,7 @@ dialog { scroll-padding-block: 6rem }
 }
 /* A two-sided photograph. The button covers the print for touch and keyboard use. */
 .portrait { perspective: 1100px; container-type: inline-size }
-.print { transform-style: preserve-3d; transform: rotate(5deg) }
+.print { transform-style: preserve-3d; transform: rotate(5deg) rotateX(0deg) rotateY(var(--turn, 0deg)) }
 .paper { backface-visibility: hidden; -webkit-backface-visibility: hidden }
 .front { position: relative }
 .back {
@@ -327,7 +327,7 @@ dialog { scroll-padding-block: 6rem }
   fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
 }
 .flip:is(:hover,:focus-visible) svg { background: var(--pink) }
-.portrait.is-open .print { transform: rotate(-3deg) rotateY(180deg) }
+.portrait.is-open .print { transform: rotate(-3deg) rotateX(0deg) rotateY(var(--turn, 180deg)) }
 .is-open .flip { transform: rotate(-3deg) }
 .cherries,.glints,.doodle { pointer-events: none }
 
@@ -347,8 +347,8 @@ dialog { scroll-padding-block: 6rem }
   .glints use:nth-child(2) { animation-delay: .9s }
   .cherries { transform-origin: 60% 15%; animation: swing 1s .45s }
   .portrait:is(:hover,:focus-within) .cherries { animation: swing .8s }
-  .print { transition: transform .68s cubic-bezier(.23,.76,.28,1) }
-  .portrait:not(.is-open):focus-within .print { transform: rotate(2deg) }
+  .print { transition: transform .72s cubic-bezier(.32,.08,.16,1) }
+  .portrait:not(.is-open):focus-within .print { transform: rotate(2deg) rotateX(0deg) rotateY(var(--turn, 0deg)) }
   .flip, .flip svg { transition: transform .45s, background .25s }
   .flip[aria-expanded=true] svg { transform: rotate(180deg) }
   .button, #projects article { transition: translate .24s, box-shadow .24s, background .24s }
@@ -359,7 +359,7 @@ dialog { scroll-padding-block: 6rem }
   dialog[open] .content img { animation: slide .26s ease-out }
   @media (max-width: 69.99rem) { nav:not([hidden]) { animation: appear .18s ease-out } }
   @media (hover: hover) {
-    .portrait:not(.is-open):hover .print { transform: rotate(2deg) rotateX(var(--pitch,0deg)) rotateY(var(--yaw,0deg)) }
+    .portrait:not(.is-open):hover .print { transform: rotate(2deg) rotateX(var(--pitch,0deg)) rotateY(calc(var(--turn, 0deg) + var(--yaw,0deg))) }
     .button:hover, #projects article:hover { translate: 0 -4px }
     .logo:hover svg { animation: shimmer .5s }
   }
@@ -529,4 +529,36 @@ summary::-webkit-details-marker { display: none }
     }
     .band details[open]::details-content { height: auto }
   }
+}
+
+/* Match the photo angle to the direction of a swipe. */
+.flip { touch-action: pan-y pinch-zoom; user-select: none; -webkit-user-select: none }
+.flip svg { pointer-events: none }
+.print.dragging { transition: none }
+@media (prefers-reduced-motion: no-preference) {
+  .portrait.is-open .back span { animation: write .65s .32s backwards }
+  .portrait.is-open .back svg { animation: shimmer .65s .34s }
+  .portrait.is-open .back p:not([hidden]) { animation: appear .32s .25s backwards }
+}
+
+/* Profile links stay on their own row below the email actions. */
+.socials {
+  display: grid; grid-template-columns: repeat(2, minmax(0,1fr));
+  gap: .65rem; margin-top: 1.6rem; border-top: 1px dashed #d999ad; padding-top: 1.6rem;
+}
+.socials a {
+  display: flex; align-items: center; justify-content: center; gap: .45rem;
+  min-height: 48px; border: 1px solid #df9caf; border-radius: 14px;
+  text-decoration: none; background: #fff4f4; font-size: clamp(.84rem, 2vw, .95rem);
+}
+.socials svg { width: 20px; height: 20px; fill: currentColor; flex-shrink: 0 }
+.socials a:is(:focus-visible, :hover) { color: white; background: var(--plum); border-color: var(--plum) }
+@media (min-width: 46rem) {
+  .socials { grid-template-columns: repeat(4, minmax(0,1fr)) }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .socials a { transition: background .2s, color .2s, transform .22s, box-shadow .22s }
+  .socials a:is(:focus-visible, :hover) { transform: translateY(-3px); box-shadow: 0 4px var(--pink) }
+  .socials a:is(:focus-visible, :hover) svg { animation: swing .55s }
+  .socials a:active { transform: translateY(1px); box-shadow: none }
 }
