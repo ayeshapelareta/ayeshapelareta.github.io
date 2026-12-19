@@ -276,7 +276,7 @@ dialog::backdrop { background: #302036aa }
   }
   .arrive { animation: enter .45s ease-out }
   .details svg { transition: transform .25s }
-  #projects article:hover svg { transform: translateX(5px) }
+  #projects article:hover .details svg { transform: translateX(5px) }
 }
 
 /* Keep focus rings visible beside the sticky header and inside dialogs. */
@@ -622,3 +622,40 @@ summary::-webkit-details-marker { display: none }
   background: var(--cream); color: var(--plum); font-size: .93rem;
 }
 .cert-actions .cert-playback:hover { background: #fce0e5 }
+
+/* One project per slide. Stacking the cards keeps the tallest card's height. */
+#projects .grid.sliding {
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 0;
+  touch-action: pan-y pinch-zoom;
+}
+#projects .sliding article { grid-area: 1 / 1; min-width: 0; overflow-wrap: anywhere }
+#projects .sliding article[inert] { visibility: hidden; pointer-events: none }
+#projects .sliding article.arrive { animation: none }
+#projects .sliding article::before { z-index: 1 }
+#projects .details::after { z-index: 2 }
+#projects .project-sticker {
+  position: absolute; pointer-events: none; bottom: 12px; right: 16px;
+  width: clamp(72px, 22%, 106px); height: 72px;
+  filter: drop-shadow(1px 3px 2px #721b3322);
+}
+#projects .details { margin-top: auto }
+#projects article > p { margin-bottom: 1.75rem }
+#projects .cert-actions { margin-top: 2rem; gap: clamp(.5rem, 2vw, 1rem) }
+#projects { overflow: clip }
+@media (min-width: 50rem) {
+  #projects .sliding article {
+    display: grid; grid-template-columns: 54% 1fr; column-gap: clamp(1.5rem, 3vw, 3rem);
+    grid-template-rows: auto auto 1fr auto; justify-items: start;
+    padding: clamp(1.5rem, 3vw, 2.4rem);
+  }
+  #projects .sliding article > :first-child {
+    grid-column: 1; grid-row: 1 / 5; align-self: center; margin: 0;
+  }
+  #projects .sliding h3 { font-size: clamp(2.4rem, 3.5vw, 3.2rem) }
+  #projects .sliding p { font-size: clamp(1rem, 1.3vw, 1.125rem); margin-bottom: 3rem }
+  #projects .project-sticker { width: 13%; height: 94px; bottom: 14px; right: 24px }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #projects article:not([inert]) .project-sticker { animation: settle .55s .1s backwards }
+  #projects article:hover .project-sticker { animation: swing .7s ease }
+}

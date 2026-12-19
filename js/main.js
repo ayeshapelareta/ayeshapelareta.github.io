@@ -78,18 +78,6 @@ document.querySelectorAll('#projects article').forEach(card => {
   };
 });
 
-// Filter by collaboration type without leaving the project list.
-const filters = document.querySelectorAll('[data-filter]');
-filters.forEach(button => {
-  button.onclick = () => {
-    requestAnimationFrame(animateProjects);
-    filters.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
-    document.querySelectorAll('#projects article').forEach(card => {
-      card.hidden = button.dataset.filter !== 'all' && card.dataset.kind !== button.dataset.filter;
-    });
-  };
-});
-
 const copyEmail = document.querySelector('.copy-email');
 const originalLabel = copyEmail.textContent;
 let resetLabel;
@@ -242,54 +230,7 @@ document.querySelectorAll('.timeline li').forEach((item, i) => {
   item.style.setProperty('--lag', i * 42 + 'ms');
 });
 
-// Reintroduce the filtered cards in reading order.
-function animateProjects() {
-  if (!motion.matches) return;
-  document.querySelectorAll('#projects article:not([hidden])').forEach((card, i) => {
-    card.animate([
-      { opacity: .35, transform: 'translateY(12px) scale(.97)' },
-      { opacity: 1, transform: 'none' }
-    ], { duration: 350, easing: 'ease-out', delay: i * 55, fill: 'backwards' });
-  });
-}
-
-// Certificate previews and full-screen slideshow.
-const gallery = document.querySelector('.certificate-gallery');
-const certificates = [...gallery.querySelectorAll('.certificate-list a')];
-if (certificates.length) setupCertificates();
-
-function setupCertificates() {
-  const list = gallery.querySelector('.certificate-list');
-  const viewer = document.querySelector('#certificate-viewer');
-  const stage = viewer.querySelector('.cert-stage');
-  const title = viewer.querySelector('h2');
-  const original = viewer.querySelector('a');
-  const count = certificates.length;
-  let selected = 0;
-
-  gallery.hidden = false;
-  const thumbnails = gallery.querySelector('.thumbnails');
-  const buttons = certificates.map((card, index) => {
-    const button = document.createElement('button');
-    const preview = card.querySelector('img').cloneNode();
-    preview.alt = '';
-    button.type = 'button';
-    button.setAttribute('aria-label', card.querySelector('strong').textContent);
-    button.append(preview);
-    button.onclick = () => select(index, Math.sign(index - selected));
-    thumbnails.append(button);
-    return button;
-  });
-
-  function updateCounter() {
-    gallery.querySelector('.cert-actions span').textContent = (selected + 1) + ' / ' + count;
-    buttons.forEach((button, index) => {
-      button.setAttribute('aria-pressed', String(index === selected));
-    });
-  }
-  gallery.querySelector('.cert-actions').hidden = count < 2;
-  viewer.querySelectorAll('[data-step]').forEach(button => button.hidden = count < 2);
-
+function setupPlayback(gallery, list, viewer, count, step) {
   // Only the preview carousel rotates. A manual pause survives other interactions.
   const toggle = gallery.querySelector('.cert-playback');
   const counter = gallery.querySelector('.cert-actions span');
@@ -344,6 +285,124 @@ function setupCertificates() {
   gallery.addEventListener('focusin', scheduleSlide);
   gallery.addEventListener('focusout', () => queueMicrotask(scheduleSlide));
   setPaused(paused);
+
+  return scheduleSlide;
+}
+
+function setupSwipe(stage, step) {
+  let touch;
+  stage.addEventListener('touchstart', event => {
+    touch = event.touches.length === 1 ? event.touches[0] : null;
+  }, { passive: true });
+  stage.addEventListener('touchcancel', () => touch = null);
+  stage.addEventListener('touchend', event => {
+    if (!touch) return;
+    const dx = event.changedTouches[0].clientX - touch.clientX;
+    const dy = event.changedTouches[0].clientY - touch.clientY;
+    touch = null;
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.5) step(dx < 0 ? 1 : -1);
+  });
+}
+
+// The same timer rules apply to projects and certificates.
+function setupProjects() {
+  const area = document.querySelector('#projects .wrap');
+  const track = area.querySelector('.grid');
+  const cards = [...track.querySelectorAll('article')];
+  const filters = area.querySelectorAll('[data-filter]');
+  const controls = area.querySelector('.cert-actions');
+  const counter = controls.querySelector('span');
+  let visible = cards;
+  let index = 0;
+
+  controls.hidden = false;
+  track.classList.add('sliding');
+  const schedule = setupPlayback(area, track, dialog, cards.length, step);
+
+  function show(next, direction = 0) {
+    index = (next + visible.length) % visible.length;
+    const active = visible[index];
+    cards.forEach(card => {
+      card.inert = card !== active;
+    });
+    counter.textContent = (index + 1) + ' / ' + visible.length;
+    if (direction && motion.matches) {
+      active.animate([
+        { transform: 'translateX(' + direction * 15 + '%)', opacity: .1 },
+        { transform: 'none', opacity: 1 }
+      ], { duration: 400, easing: 'ease-out' });
+    }
+    schedule();
+  }
+
+  function step(direction) {
+    if (dialog.open) return;
+    show(index + direction, direction);
+  }
+
+  filters.forEach(button => {
+    button.onclick = () => {
+      filters.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+      visible = cards.filter(card => button.dataset.filter === 'all' ||
+        card.dataset.kind === button.dataset.filter);
+      show(0, 1);
+    };
+  });
+  controls.querySelectorAll('[data-step]').forEach(button => {
+    button.onclick = () => step(Number(button.dataset.step));
+  });
+  area.addEventListener('keydown', event => {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    event.preventDefault();
+    const moveFocus = track.contains(document.activeElement);
+    step(event.key === 'ArrowLeft' ? -1 : 1);
+    if (moveFocus) visible[index].querySelector('button').focus({ preventScroll: true });
+  });
+  dialog.addEventListener('close', schedule);
+  setupSwipe(track, step);
+  show(0);
+}
+
+setupProjects();
+
+// Certificate previews and full-screen slideshow.
+const gallery = document.querySelector('.certificate-gallery');
+const certificates = [...gallery.querySelectorAll('.certificate-list a')];
+if (certificates.length) setupCertificates();
+
+function setupCertificates() {
+  const list = gallery.querySelector('.certificate-list');
+  const viewer = document.querySelector('#certificate-viewer');
+  const stage = viewer.querySelector('.cert-stage');
+  const title = viewer.querySelector('h2');
+  const original = viewer.querySelector('a');
+  const count = certificates.length;
+  let selected = 0;
+
+  gallery.hidden = false;
+  const thumbnails = gallery.querySelector('.thumbnails');
+  const buttons = certificates.map((card, index) => {
+    const button = document.createElement('button');
+    const preview = card.querySelector('img').cloneNode();
+    preview.alt = '';
+    button.type = 'button';
+    button.setAttribute('aria-label', card.querySelector('strong').textContent);
+    button.append(preview);
+    button.onclick = () => select(index, Math.sign(index - selected));
+    thumbnails.append(button);
+    return button;
+  });
+
+  function updateCounter() {
+    gallery.querySelector('.cert-actions span').textContent = (selected + 1) + ' / ' + count;
+    buttons.forEach((button, index) => {
+      button.setAttribute('aria-pressed', String(index === selected));
+    });
+  }
+  gallery.querySelector('.cert-actions').hidden = count < 2;
+  viewer.querySelectorAll('[data-step]').forEach(button => button.hidden = count < 2);
+
+  const scheduleSlide = setupPlayback(gallery, list, viewer, count, step);
 
   function select(index, direction = 0) {
     scheduleSlide();
@@ -407,17 +466,6 @@ function setupCertificates() {
     selected = nearest;
     updateCounter();
   });
-  let touch;
-  stage.addEventListener('touchstart', event => {
-    touch = event.touches.length === 1 ? event.touches[0] : null;
-  }, { passive: true });
-  stage.addEventListener('touchcancel', () => touch = null);
-  stage.addEventListener('touchend', event => {
-    if (!touch) return;
-    const dx = event.changedTouches[0].clientX - touch.clientX;
-    const dy = event.changedTouches[0].clientY - touch.clientY;
-    touch = null;
-    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.5) step(dx < 0 ? 1 : -1);
-  });
+  setupSwipe(stage, step);
   select(0);
 }
