@@ -28,6 +28,8 @@ document.addEventListener('focusin', event => {
 
 // Highlight the section below the sticky header.
 function highlightSection() {
+  const distance = Math.max(1, document.documentElement.scrollHeight - innerHeight);
+  document.documentElement.style.setProperty("--progress", Math.min(1, Math.max(0, scrollY / distance)));
   const atEnd = window.scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
   // Short sections can share the last screen. Respect the selected anchor.
   const selected = links.findIndex(link => link.hash === location.hash);
@@ -80,6 +82,7 @@ document.querySelectorAll('#projects article').forEach(card => {
 const filters = document.querySelectorAll('[data-filter]');
 filters.forEach(button => {
   button.onclick = () => {
+    requestAnimationFrame(animateProjects);
     filters.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
     document.querySelectorAll('#projects article').forEach(card => {
       card.hidden = button.dataset.filter !== 'all' && card.dataset.kind !== button.dataset.filter;
@@ -116,7 +119,7 @@ if (window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
       }
     });
   });
-  document.querySelectorAll('.band h2, article, .roles details, .credential, .timeline').forEach(item => observer.observe(item));
+  document.querySelectorAll('.band h2, article, .roles details, .credential, .timeline, .school, .stamp, #experience img').forEach(item => observer.observe(item));
 }
 
 // Turn the photograph over with a tap, click, Enter or Space.
@@ -143,3 +146,47 @@ flip.addEventListener('pointermove', event => {
   portrait.style.setProperty('--pitch', -y * 10 + 'deg');
   portrait.style.setProperty('--yaw', x * 12 + 'deg');
 });
+
+// Small hearts and stars scatter from a tap or keyboard activation.
+function celebrate(target) {
+  if (!motion.matches) return;
+  const box = target.getBoundingClientRect();
+  const x = box.right - Math.min(22, box.width / 4);
+  const y = box.top + Math.min(20, box.height / 2);
+  for (let i = 0; i < 7; i++) {
+    const spark = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    const icon = document.createElementNS(spark.namespaceURI, 'use');
+    icon.setAttribute('href', i % 3 ? '#star' : '#heart');
+    spark.append(icon);
+    spark.classList.add('spark');
+    spark.setAttribute('aria-hidden', 'true');
+    spark.style.left = x + 'px';
+    spark.style.top = y + 'px';
+    const angle = Math.PI * (1.08 + i * .14);
+    const distance = i % 2 ? 76 : 55;
+    spark.style.setProperty('--dx', Math.cos(angle) * distance + 'px');
+    spark.style.setProperty('--dy', Math.sin(angle) * distance + 'px');
+    document.body.append(spark);
+    setTimeout(() => spark.remove(), 750);
+  }
+}
+
+document.addEventListener('click', event => {
+  const target = event.target.closest('.flip, .filters button, .copy-email, summary');
+  if (target) celebrate(target);
+});
+
+document.querySelectorAll('.timeline li').forEach((item, i) => {
+  item.style.setProperty('--lag', i * 42 + 'ms');
+});
+
+// Reintroduce the filtered cards in reading order.
+function animateProjects() {
+  if (!motion.matches) return;
+  document.querySelectorAll('#projects article:not([hidden])').forEach((card, i) => {
+    card.animate([
+      { opacity: .35, transform: 'translateY(12px) scale(.97)' },
+      { opacity: 1, transform: 'none' }
+    ], { duration: 350, easing: 'ease-out', delay: i * 55, fill: 'backwards' });
+  });
+}

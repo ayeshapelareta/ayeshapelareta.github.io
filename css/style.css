@@ -456,3 +456,77 @@ summary::-webkit-details-marker { display: none }
   #contact .narrow:hover .stamp, .experience-layout:focus-within img { transform: rotate(-8deg) }
   #projects article:has(.details:focus-visible) { translate: 0 -3px }
 }
+.timeline .school { margin-top: 1.6rem; padding-top: 1.5rem; border-top: 1px dashed #bf7686 }
+.timeline .school h3 { margin-top: .4rem }
+@media (min-width: 44rem) {
+  .timeline .school { display: grid; grid-template-columns: 1fr auto; align-items: baseline }
+  .school .hand { grid-area: 1 / 2; font-size: 1.55rem }
+  .school p { grid-column: 1 / -1 }
+}
+
+/* A ribbon tracks reading progress. All motion follows the device preference. */
+@media (prefers-reduced-motion: no-preference) {
+  header::after {
+    content: ""; position: absolute; inset: auto 0 0; height: 3px;
+    background: linear-gradient(90deg, var(--pink), #ba4162, var(--plum));
+    transform-origin: left; transform: scaleX(var(--progress, 0));
+  }
+  @keyframes paper-in {
+    from { opacity: .2; transform: translateY(22px) rotate(var(--angle, -1.5deg)) }
+    to { opacity: 1; transform: none }
+  }
+  @keyframes drift {
+    50% { translate: 0 -9px; rotate: 3deg }
+  }
+  @keyframes stamp-in {
+    from { transform: scale(1.6) rotate(-14deg); opacity: 0 }
+    70% { transform: scale(.94) rotate(12deg) }
+  }
+  @keyframes unfold {
+    from { opacity: .3; transform: translateX(-14px) }
+  }
+  @keyframes burst {
+    0% { opacity: 0; transform: scale(.25) }
+    22% { opacity: 1 }
+    100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(30deg) scale(.7) }
+  }
+  .spark {
+    position: fixed; z-index: 6; pointer-events: none; width: 15px; height: 17px;
+    animation: burst .7s ease-out forwards; fill: #b72a51;
+  }
+  .spark:nth-child(even) { fill: #f597b0 }
+  .glints { animation: drift 2s ease-in-out 2 }
+  .doodle { animation: drift 1.9s .6s ease-in-out 2 }
+  .hero .actions a { animation: appear .44s .35s backwards }
+  .hero .actions a + a { animation-delay: .48s }
+  .portrait.is-open .cherries { animation: swing .9s ease-out }
+  .band h2.arrive::before, .band h2.arrive::after {
+    display: inline-block; animation: shimmer .7s .14s ease-in-out 2;
+  }
+  article.arrive { animation: paper-in .52s ease-out backwards }
+  article:nth-child(even) { --angle: 1.5deg }
+  .roles .arrive, .school.arrive { animation: unfold .5s ease-out backwards }
+  .school.arrive .hand, .timeline.arrive > .hand {
+    display: inline-block; animation: write .85s .12s backwards;
+  }
+  #experience img.arrive { animation: swing 1s .2s }
+  .stamp.arrive { animation: stamp-in .54s ease-out backwards }
+  .filters button:active, .copy-email:active { scale: .96 }
+  .filters button, .copy-email { transition: background .2s, color .2s, scale .15s }
+  .band details[open] > p { animation: unfold .32s ease-out }
+  details[open] li { animation: unfold .28s backwards; animation-delay: var(--lag) }
+  .roles summary span, #skills article > span { transition: translate .24s, background .24s }
+  .roles summary:is(:hover, :focus-visible) span { translate: 5px 0 }
+  #skills article:hover > span { background: #f8c9d5; translate: 0 -3px }
+  #skills article span:nth-of-type(2) { transition-delay: .05s }
+  #skills article span:nth-of-type(3) { transition-delay: .1s }
+  #skills article span:nth-of-type(4) { transition-delay: .15s }
+  @supports (interpolate-size: allow-keywords) {
+    .band details { interpolate-size: allow-keywords }
+    .band details::details-content {
+      overflow: clip; height: 0;
+      transition: height .3s ease, content-visibility .3s allow-discrete;
+    }
+    .band details[open]::details-content { height: auto }
+  }
+}
