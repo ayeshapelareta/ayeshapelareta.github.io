@@ -53,7 +53,7 @@ document.addEventListener('click', event => {
 });
 
 // Native dialogs handle focus containment, Escape and focus return.
-const dialog = document.querySelector('dialog');
+const dialog = document.querySelector('dialog[aria-labelledby="dialog-title"]');
 const heading = dialog.querySelector('h2');
 const content = dialog.querySelector('.content');
 let opener;
@@ -251,4 +251,116 @@ function animateProjects() {
       { opacity: 1, transform: 'none' }
     ], { duration: 350, easing: 'ease-out', delay: i * 55, fill: 'backwards' });
   });
+}
+
+// Certificate previews and full-screen slideshow.
+const gallery = document.querySelector('.certificate-gallery');
+const certificates = [...gallery.querySelectorAll('.certificate-list a')];
+if (certificates.length) setupCertificates();
+
+function setupCertificates() {
+  const list = gallery.querySelector('.certificate-list');
+  const viewer = document.querySelector('#certificate-viewer');
+  const stage = viewer.querySelector('.cert-stage');
+  const title = viewer.querySelector('h2');
+  const original = viewer.querySelector('a');
+  const count = certificates.length;
+  let selected = 0;
+
+  gallery.hidden = false;
+  const thumbnails = gallery.querySelector('.thumbnails');
+  const buttons = certificates.map((card, index) => {
+    const button = document.createElement('button');
+    const preview = card.querySelector('img').cloneNode();
+    preview.alt = '';
+    button.type = 'button';
+    button.setAttribute('aria-label', card.querySelector('strong').textContent);
+    button.append(preview);
+    button.onclick = () => select(index, Math.sign(index - selected));
+    thumbnails.append(button);
+    return button;
+  });
+
+  function updateCounter() {
+    gallery.querySelector('.cert-actions span').textContent = (selected + 1) + ' / ' + count;
+    buttons.forEach((button, index) => {
+      button.setAttribute('aria-pressed', String(index === selected));
+    });
+  }
+  gallery.querySelector('.cert-actions').hidden = count < 2;
+  viewer.querySelectorAll('[data-step]').forEach(button => button.hidden = count < 2);
+
+  function select(index, direction = 0) {
+    selected = (index + count) % count;
+    const card = certificates[selected];
+    const label = card.querySelector('strong').textContent;
+    updateCounter();
+    list.scrollTo({
+      left: card.offsetLeft,
+      behavior: direction && motion.matches ? 'smooth' : 'instant'
+    });
+    if (!viewer.open) return;
+    title.textContent = label;
+    original.href = card.href;
+    viewer.querySelector('.cert-actions span').textContent = (selected + 1) + ' / ' + count;
+    const image = card.querySelector('img').cloneNode();
+    image.loading = 'eager';
+    image.alt = card.querySelector('span').textContent + '. ' + image.alt;
+    stage.replaceChildren(image);
+    if (direction && motion.matches) {
+      image.animate([{ transform: 'translateX(' + direction * 35 + '%)', opacity: .25 },
+        { transform: 'none', opacity: 1 }], { duration: 300, easing: 'ease-out' });
+    }
+  }
+
+  certificates.forEach((card, i) => {
+    card.setAttribute('aria-haspopup', 'dialog');
+    card.addEventListener('click', event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+      event.preventDefault();
+
+      viewer.showModal();
+      select(i);
+    });
+  });
+  viewer.querySelector('.close').onclick = () => viewer.close();
+  viewer.addEventListener('close', () => {
+    certificates[selected].focus({ preventScroll: true });
+    select(selected);
+  });
+
+  function step(delta) {
+    if (count > 1) select(selected + delta, delta);
+  }
+  document.querySelectorAll('#certifications [data-step]').forEach(button => {
+    button.onclick = () => step(Number(button.dataset.step));
+  });
+  viewer.addEventListener('keydown', event => {
+    if (event.key === 'ArrowLeft') step(-1);
+    if (event.key === 'ArrowRight') step(1);
+  });
+
+  // Native swipe scrolling on the preview strip, horizontal gestures in the viewer.
+  list.addEventListener('scroll', () => {
+    if (viewer.open) return;
+    const nearest = certificates.reduce((best, card, i) =>
+      Math.abs(list.scrollLeft - card.offsetLeft) <
+      Math.abs(list.scrollLeft - certificates[best].offsetLeft) ? i : best, 0);
+    if (nearest === selected) return;
+    selected = nearest;
+    updateCounter();
+  });
+  let touch;
+  stage.addEventListener('touchstart', event => {
+    touch = event.touches.length === 1 ? event.touches[0] : null;
+  }, { passive: true });
+  stage.addEventListener('touchcancel', () => touch = null);
+  stage.addEventListener('touchend', event => {
+    if (!touch) return;
+    const dx = event.changedTouches[0].clientX - touch.clientX;
+    const dy = event.changedTouches[0].clientY - touch.clientY;
+    touch = null;
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.5) step(dx < 0 ? 1 : -1);
+  });
+  select(0);
 }

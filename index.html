@@ -294,18 +294,52 @@
     <section id="certifications" class="band" tabindex="-1">
       <div class="wrap narrow">
         <h2>Certificates</h2>
-        <div class="credential empty">
-          <svg viewBox="0 0 60 72" width="60" height="72" aria-hidden="true">
-            <path d="M16 38L7 66L19 61L25 69L32 44L39 69L45 61L55 66L44 36" fill="#f7bacb"/>
-            <circle cx="30" cy="26" r="22" fill="#fff6f1"/>
-            <circle cx="30" cy="26" r="17" stroke-dasharray="2 3"/>
-            <use href="#heart" x="20" y="18" width="20" height="19" fill="currentColor"/>
-          </svg>
-          <div>
-            <p>I haven’t posted any certificates here yet.</p>
-            <a class="inquiry" href="mailto:pelaretaayesha@gmail.com?subject=Portfolio%20certificate%20inquiry">Ask about my certificates <svg aria-hidden="true"><use href="#mail"/></svg></a>
+        <div class="certificate-gallery">
+          <div class="certificate-list" aria-label="Certificates and digital badges" role="group">
+            <a href="assets/certificates/learn-git-branching.png">
+              <img src="assets/certificates/learn-git-branching.png" alt="Ayesha Mae S. Pelareta completed all 36 levels of Learn Git Branching." loading="lazy">
+              <strong>Learn Git Branching</strong>
+              <span>Certificate of completion · September 15, 2026</span>
+            </a>
+            <a href="assets/certificates/ignite-philippines.png">
+              <img src="assets/certificates/ignite-philippines.png" alt="Ayesha Mae Pelareta completed 42 hours of entrepreneurship training." loading="lazy">
+              <strong>Ignite Philippines</strong>
+              <span>Wadhwani Foundation · May 23, 2026</span>
+            </a>
+            <a href="assets/certificates/uc-ict-congress.png">
+              <img src="assets/certificates/uc-ict-congress.png" alt="Certificate of participation awarded to Ayesha Mae Pelareta." loading="lazy">
+              <strong>12th UC CCS ICT Congress 2026</strong>
+              <span>University of Cebu · April 22, 2026</span>
+            </a>
+            <a href="assets/certificates/credly-badges.png">
+              <img src="assets/certificates/credly-badges.png" alt="Web Development Fundamentals, Explore Emerging Tech, and CCNA: Introduction to Networks badges awarded to Ayesha Mae Pelareta." loading="lazy">
+              <strong>Credly Badge Wallet</strong>
+              <span>IBM SkillsBuild and Cisco · 2025</span>
+            </a>
           </div>
+          <div class="cert-actions" hidden>
+            <button type="button" data-step="-1" aria-label="Previous certificate preview">←</button>
+            <span aria-live="polite"></span>
+            <button type="button" data-step="1" aria-label="Next certificate preview">→</button>
+          </div>
+          <div class="thumbnails" role="group" aria-label="Choose a certificate"></div>
         </div>
+        <a class="button outline credly" href="https://www.credly.com/users/ayesha-mae-pelareta" target="_blank" rel="noopener">View my Credly profile <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+        <dialog id="certificate-viewer" aria-labelledby="certificate-title">
+          <div class="toolbar">
+            <h2 id="certificate-title"></h2>
+            <button type="button" class="close" aria-label="Close certificate viewer" autofocus>×</button>
+          </div>
+          <div class="cert-stage"></div>
+          <div class="cert-footer">
+            <div class="cert-actions">
+              <button type="button" data-step="-1" aria-label="Previous certificate">←</button>
+              <span aria-live="polite" aria-atomic="true"></span>
+              <button type="button" data-step="1" aria-label="Next certificate">→</button>
+            </div>
+            <a target="_blank" rel="noopener">Open original ↗</a>
+          </div>
+        </dialog>
       </div>
     </section>
     <dialog aria-labelledby="dialog-title">

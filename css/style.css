@@ -563,23 +563,55 @@ summary::-webkit-details-marker { display: none }
   .socials a:active { transform: translateY(1px); box-shadow: none }
 }
 
-/* Certificates */
-.credential.empty {
-  align-items: center;
-  justify-content: center;
-  padding: 2rem;
-  gap: 1.6rem;
-  box-shadow: 4px 5px 0 #f9dce1;
+/* Certificate carousel and full-screen viewer */
+.certificate-list {
+  display: flex; position: relative; overflow-x: auto; scroll-snap-type: x mandatory;
+  border: 1px solid #bd7888; background: #fffcf8; box-shadow: 4px 5px #f9dce1;
 }
-.credential.empty > div { flex: 0 1 auto }
-.inquiry { display: inline-flex; align-items: center; min-height: 44px; gap: .6rem }
-.inquiry svg { width: 1.2em; height: 1.2em; flex: none }
-.inquiry:hover { text-decoration-thickness: 3px }
-@media(max-width: 36rem) {
-  .credential.empty { flex-direction: column; text-align: center; padding: 1.6rem; gap: .75rem }
+.certificate-list a {
+  min-width: 0; flex: 0 0 100%; scroll-snap-align: start; padding: clamp(1rem, 3vw, 2rem);
+  text-decoration: none; cursor: zoom-in; outline-offset: -5px;
 }
-@media(prefers-reduced-motion: no-preference) {
-  .credential.arrive > svg { animation: stamp-in .58s ease-out }
-  .credential > svg { transition: transform .3s ease }
-  .credential:is(:hover,:focus-within) > svg { transform: rotate(-9deg) scale(1.08) }
+.certificate-list img { width: 100%; height: min(59vw, 46dvh, 425px); object-fit: contain; display: block }
+.certificate-list strong { font: 700 clamp(1.6rem,3vw,2rem)/1.15 var(--serif); margin: 1rem 0 .4rem }
+.certificate-list a:hover strong { text-decoration: underline; text-decoration-color: var(--pink) }
+.certificate-list span { font-weight: 500; color: var(--cocoa) }
+.cert-actions, .cert-footer { display: flex; gap: 1rem; align-items: center; justify-content: center }
+.cert-actions button {
+  width: 46px; height: 46px; border-radius: 50%; font-size: 1.45rem;
+  line-height: 1; color: white; background: var(--plum);
+}
+.cert-actions button:hover { box-shadow: 0 4px var(--pink) }
+.cert-actions span { font-variant-numeric: tabular-nums }
+.certificate-gallery .cert-actions { margin-top: 1.4rem }
+#certificate-viewer {
+  width: 100%; max-width: none; height: 100dvh; max-height: none;
+  border-radius: 0; margin: 0; text-align: left;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+#certificate-viewer[open] { display: grid; grid-template-rows: auto minmax(0,1fr) auto }
+#certificate-viewer .toolbar { padding: .6rem 3%; gap: .75rem }
+#certificate-title { font-size: clamp(1.35rem, 3vw, 2rem); max-height: 19dvh; overflow: auto }
+.cert-stage { background: #391726; overflow: hidden; touch-action: pan-y pinch-zoom }
+.cert-stage img { display: block; width: 100%; height: 100%; object-fit: contain }
+.cert-footer { justify-content: space-between; gap: .45rem; padding: .6rem 3% }
+.cert-footer a { padding: .6rem 0 }
+@media (max-width: 30rem) {
+  .cert-footer { font-size: .87rem }
+  .cert-footer .cert-actions { gap: .5rem }
+}
+.certificate-list { scrollbar-width: none }
+.certificate-list::-webkit-scrollbar { display: none }
+.thumbnails {
+  margin: 1rem auto 1.6rem; display: grid; gap: clamp(.35rem, 1vw, .85rem);
+  grid-template-columns: repeat(4, minmax(0,1fr)); max-width: 480px;
+}
+.thumbnails button { background: white; border: 2px solid #deb3ba; border-radius: 8px; padding: 4px; min-height: 44px }
+.thumbnails img { width: 100%; aspect-ratio: 1.55; display: block; object-fit: contain }
+.thumbnails button[aria-pressed=true] { border-color: var(--plum); box-shadow: 0 3px var(--pink) }
+.thumbnails button:hover { border-color: var(--plum) }
+.credly svg { transform: rotate(-45deg) }
+@media (prefers-reduced-motion: no-preference) {
+  .thumbnails button { transition: transform .2s, box-shadow .2s }
+  .thumbnails button:is(:focus-visible, :hover) { transform: translateY(-3px) }
 }
