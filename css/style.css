@@ -562,3 +562,24 @@ summary::-webkit-details-marker { display: none }
   .socials a:is(:focus-visible, :hover) svg { animation: swing .55s }
   .socials a:active { transform: translateY(1px); box-shadow: none }
 }
+
+/* Certificates */
+.credential.empty {
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  gap: 1.6rem;
+  box-shadow: 4px 5px 0 #f9dce1;
+}
+.credential.empty > div { flex: 0 1 auto }
+.inquiry { display: inline-flex; align-items: center; min-height: 44px; gap: .6rem }
+.inquiry svg { width: 1.2em; height: 1.2em; flex: none }
+.inquiry:hover { text-decoration-thickness: 3px }
+@media(max-width: 36rem) {
+  .credential.empty { flex-direction: column; text-align: center; padding: 1.6rem; gap: .75rem }
+}
+@media(prefers-reduced-motion: no-preference) {
+  .credential.arrive > svg { animation: stamp-in .58s ease-out }
+  .credential > svg { transition: transform .3s ease }
+  .credential:is(:hover,:focus-within) > svg { transform: rotate(-9deg) scale(1.08) }
+}
