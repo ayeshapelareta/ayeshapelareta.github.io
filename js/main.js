@@ -83,9 +83,11 @@ document.querySelectorAll('#projects article').forEach(card => {
 
 // The lightbox uses the same images and captions as the gallery.
 function showSlide(index) {
+  const previous = current;
   current = (index + gallery.length) % gallery.length;
   const figure = gallery[current];
   const image = figure.querySelector('img').cloneNode(true);
+  image.style.setProperty('--slide-from', !dialog.open ? '0px' : index < previous ? '-24px' : '24px');
   image.loading = 'eager';
   heading.textContent = figure.querySelector('h3').textContent;
   content.replaceChildren(image, figure.querySelector('p').cloneNode(true),
@@ -126,3 +128,45 @@ if (window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
   });
   document.querySelectorAll('.band h2, article, figure, .timeline').forEach(item => observer.observe(item));
 }
+
+// Turn the photograph over with a tap, click, Enter or Space.
+const portrait = document.querySelector('.portrait');
+const flip = portrait.querySelector('.flip');
+const motion = matchMedia('(prefers-reduced-motion: no-preference)');
+
+function turnPhoto(open) {
+  portrait.classList.toggle('is-open', open);
+  flip.setAttribute('aria-expanded', String(open));
+  portrait.querySelector('.front').setAttribute('aria-hidden', String(open));
+  portrait.querySelector('.back').setAttribute('aria-hidden', String(!open));
+}
+
+flip.addEventListener('click', () => turnPhoto(!portrait.classList.contains('is-open')));
+flip.addEventListener('keydown', event => {
+  if (event.key === 'Escape') turnPhoto(false);
+});
+flip.addEventListener('pointermove', event => {
+  if (event.pointerType !== 'mouse' || !motion.matches) return;
+  const box = flip.getBoundingClientRect();
+  const x = (event.clientX - box.left) / box.width - 0.5;
+  const y = (event.clientY - box.top) / box.height - 0.5;
+  portrait.style.setProperty('--pitch', -y * 10 + 'deg');
+  portrait.style.setProperty('--yaw', x * 12 + 'deg');
+});
+
+// Horizontal swipes change slides. Vertical scrolling and pinch zoom stay native.
+let start;
+content.addEventListener('touchstart', event => {
+  start = !controls.hidden && event.touches.length === 1 ? event.touches[0] : null;
+}, { passive: true });
+content.addEventListener('touchcancel', () => { start = null; });
+content.addEventListener('touchend', event => {
+  if (!start || controls.hidden) return;
+  const end = event.changedTouches[0];
+  const dx = end.clientX - start.clientX;
+  const dy = end.clientY - start.clientY;
+  start = null;
+  if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+    showSlide(current + (dx < 0 ? 1 : -1));
+  }
+});

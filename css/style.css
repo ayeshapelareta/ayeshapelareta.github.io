@@ -14,17 +14,17 @@
   --pink: #f4b6c8;
   --blue: #bde0f5;
   --lavender: #d9c7f0;
-  --mint: #cdebdd;
-  --cream: #fff8f0;
-  --plum: #5b3a5e;
-  --cocoa: #3d2c3e;
+  --mint: #f9dce1;
+  --cream: #fff6f1;
+  --plum: #721b33;
+  --cocoa: #452732;
   --lilac: #f1eafb;
   --small: .5rem;
   --space: 1rem;
   --gap: 1.5rem;
   --section: clamp(3.5rem, 7vw, 6rem);
   --header: calc(4.5rem + env(safe-area-inset-top));
-  --shadow: 0 8px 25px #5b3a5e0c;
+  --shadow: 0 8px 25px #721b330c;
   --serif: "Cormorant Garamond", Georgia, serif;
 }
 * { box-sizing: border-box }
@@ -55,13 +55,13 @@ header {
   padding-top: env(safe-area-inset-top);
   z-index: 3;
   background: var(--cream);
-  box-shadow: 0 1px #5b3a5e15;
+  box-shadow: 0 1px #721b3315;
 }
 .bar, nav, footer, .actions, .menu, .hello { display: flex; align-items: center }
 .bar, footer { justify-content: space-between }
 .bar { height: calc(var(--header) - env(safe-area-inset-top)) }
 .logo { font: 700 2.5rem/1 var(--serif); letter-spacing: -.12em; text-decoration: none }
-.logo svg { width: 17px; height: 22px; fill: #db85a6; vertical-align: top; margin-left: 5px }
+.logo svg { width: 17px; height: 22px; fill: #bd3955; vertical-align: top; margin-left: 5px }
 .menu {
   background: transparent;
   font: inherit;
@@ -104,60 +104,90 @@ nav a:not(.button):is([aria-current], :hover) { text-decoration: underline 3px v
 [aria-disabled] { cursor: not-allowed }
 
 /* Introduction */
+@font-face {
+  font-family: Pinyon;
+  src: url("../assets/pinyon-script-latin-400-normal.woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: Caveat;
+  src: url("../assets/caveat-latin-400-normal.woff2");
+  font-display: swap;
+}
 .hero {
   position: relative;
-  background: radial-gradient(ellipse at 82% 48%, #f8dae696, transparent 45%),
-              radial-gradient(ellipse at 0 100%, #fce2de, transparent 39%);
+  overflow: clip;
+  background: radial-gradient(ellipse at 86% 54%, #fbd8de, transparent 55%), var(--cream);
 }
-.intro { display: grid; text-align: center; gap: 2rem; padding-block: 3rem 5rem }
-.hello {
-  justify-content: center;
-  gap: .65rem;
-  font-weight: 750;
-  font-size: .85rem;
-  color: var(--plum);
-  letter-spacing: .18em;
-  text-transform: uppercase;
-}
-.hello svg { width: 19px; height: 25px; fill: #dc8da9 }
-h1, h2, h3 { font: 700 2rem/1.1 var(--serif); color: var(--plum) }
-h1 { font-size: clamp(2.3rem, 10.2vw, 4.6rem); letter-spacing: -.047em; margin: .72rem 0 1rem }
-.title { font-weight: 750; color: var(--plum) }
-.title span { color: var(--plum); padding-inline: .25em }
-@media (max-width: 52rem) {
-  .title span { display: block; height: 0; overflow: hidden }
-  .tagline { text-wrap: balance }
-}
-.tagline { max-width: 29em; margin: 1rem auto 0 }
-.actions { margin-top: 1.8rem; justify-content: center; gap: 1rem; flex-wrap: wrap }
-.copy .button { font-size: .875rem; padding: .8rem 1rem }
-.portrait { position: relative; width: min(100%, 470px); aspect-ratio: 530/480; margin: auto }
-.portrait img, .portrait::before {
+.hero::before {
+  content: "";
   position: absolute;
-  inset: 6.25% 16%;
-  width: 68%;
-  height: 87.5%;
-  border-radius: 50% 50% 45% 45% / 43% 43% 37% 37%;
+  inset: 0;
+  background: repeating-linear-gradient(90deg,#ad395509 0 16px,transparent 16px 32px),
+              repeating-linear-gradient(#ad395509 0 16px,transparent 16px 32px);
+  mask-image: linear-gradient(100deg,transparent 33%, black);
 }
-.portrait img { border: 7px solid #fffdf9; box-shadow: 0 15px 35px #7e467322 }
-.portrait::before { content: ""; outline: 1.5px solid #d3adc9; transform: scale(1.055) rotate(7deg) }
-.ornaments { position: absolute; inset: 0; width: 100% }
-.waves { position: absolute; inset: auto 0 -1px; width: 100%; height: clamp(64px, 9vw, 140px) }
+.intro { position: relative; display: grid; text-align: center; gap: 3.6rem; padding-block: 2.8rem 5rem }
+.hello { justify-content: center; gap: .7rem; color: var(--plum); font-weight: 800; letter-spacing: .2em; font-size: .82rem; text-transform: uppercase }
+.hello svg { fill: #ac304f; width: 18px; height: 23px }
+h1, h2, h3 { font: 700 2rem/1.1 var(--serif); color: var(--plum) }
+h1 { font-size: min(16vw, 5rem); letter-spacing: -.055em; line-height: .96; margin: .85rem 0 1.45rem; font-weight: 600 }
+h1 em { display: block; font: 400 1.14em/.98 Pinyon, cursive; letter-spacing: -.018em; color: #a32d4c; transform: rotate(-4deg); margin: .04em auto 0; width: fit-content }
+.title { color: var(--plum); font-weight: 750 }
+.title span { padding-inline: .25em }
+@media (max-width: 52rem) {
+  .title span { display:block; height:0; overflow:hidden }
+}
+.tagline { max-width: 27em; margin: .8rem auto 0; text-wrap: pretty }
+.actions { margin-top: 1.65rem; justify-content: center; gap: 1rem; flex-wrap: wrap }
+.copy .button { font-size: .875rem; padding: .8rem 1rem }
+.portrait { position: relative; width: min(78%, 410px); margin: auto }
+.paper {
+  background: #fffcf6;
+  padding: 4% 4% 0;
+
+  box-shadow: 0 2px 4px #5f182321, 0 18px 42px #6e203433;
+}
+.print img { display: block; width: 100%; height: auto }
+.print p { font: 400 clamp(1.22rem, 2.2vw, 2rem)/1 Caveat, cursive; padding: 5% 0; text-align: center; color: var(--plum) }
+.front::before {
+  content: "";
+  position: absolute;
+  left: 28%; top: -4%; width: 44%; height: 10%;
+  transform: rotate(-12deg);
+  background: repeating-linear-gradient(90deg,#b5275150 0 8px,transparent 8px 16px),
+              repeating-linear-gradient(#be2b5250 0 8px,transparent 8px 16px), #ffdde4e6;
+  clip-path: polygon(0 0,100% 0,98% 20%,100% 35%,98% 50%,100% 65%,98% 80%,100% 100%,0 100%,2% 80%,0 65%,2% 50%,0 35%,2% 20%);
+}
+.cherries { position: absolute; bottom: -3%; left: -18%; width: 33%; height: auto; transform: rotate(-12deg); filter: drop-shadow(0 4px 3px #5f182330) }
+.glints { position: absolute; width: 19%; top: 10%; left: -18%; fill: #b13854 }
+.doodle { position: absolute; width: 23%; right: -18%; top: 6%; stroke: #a02443; fill: none; stroke-width: 4; stroke-linecap: round }
+#about { position: relative; background: var(--plum); color: var(--cream); padding-top: 3.5rem }
+#about::before { content: ""; position: absolute; bottom: calc(100% - 1px); left:0; right:0; height: 18px; background: radial-gradient(circle at 50% 100%, var(--plum) 17px,transparent 18px) 0 0 / 34px 18px repeat-x }
+#about h2 { color: var(--cream); margin-bottom: 1.2rem }
+#about h2::before, #about h2::after { color: var(--pink) }
+#about:focus-visible { outline-color: var(--cream) }
+nav .button svg { transform: rotate(-10deg) }
+@media(min-width:44rem) {
+  h1 em { margin-left: .13em }
+  .portrait { width: 81%; max-width: 420px }
+  .intro { padding-block: clamp(4rem, 6vw, 6rem) clamp(5rem, 8vw, 8rem) }
+}
 
 /* Section layouts */
 .band { padding-block: var(--section) }
-#about { background: var(--lilac); padding-top: 2.5rem }
-#design { background: #e6f3fc }
-#education { background: #e5f5ed }
+
+#design { background: #f8e3e6 }
+#education { background: #efe7f6 }
 #contact { background: #fbe6eb }
 h2 { text-align: center; font-size: clamp(2.5rem, 4.2vw, 3.6rem); letter-spacing: -.035em; margin-bottom: 2rem }
-h2::before, h2::after { content: "✦" / ""; font-size: .38em; color: #bb99cb; vertical-align: middle; margin: 0 .85em }
+h2::before, h2::after { content: "✦" / ""; font-size: .38em; color: #b14462; vertical-align: middle; margin: 0 .85em }
 h3 { font-size: 1.8rem; margin-bottom: .6rem }
 p + p, .band .button + p { margin-top: 1rem }
 .grid { display: grid; gap: var(--gap) }
 article, figure { padding: var(--gap); background: #fffdf9; border: 1px solid var(--pink); border-radius: 24px; box-shadow: var(--shadow) }
 .screen { display: grid; place-items: center; aspect-ratio: 2; border-radius: 14px; background: var(--lilac); margin-bottom: var(--space) }
-.grid > :nth-child(even) .screen { background: #e6f3fc }
+.grid > :nth-child(even) .screen { background: #f8e3e6 }
 article span { display: inline-block; background: var(--mint); border-radius: 2rem; padding: .3rem .85rem; margin-block: .25rem }
 .timeline { text-align: left; border-left: 2px solid var(--plum); padding-left: var(--gap) }
 .timeline h3 { position: relative; margin-top: 2rem }
@@ -166,18 +196,18 @@ footer { font-size: .87rem; padding: 2rem 0 calc(2rem + env(safe-area-inset-bott
 
 @media (min-width: 44rem) {
   .grid { grid-template-columns: repeat(2, 1fr) }
-  .intro { grid-template-columns: 56% 44%; gap: 0; align-items: center; text-align: left; padding-block: 5rem 7rem }
+  .intro { grid-template-columns: 56% 44%; gap: 0; align-items: center; text-align: left;  }
   .hello, .copy .actions { justify-content: start }
-  h1 { font-size: min(5.6vw, 4.6rem) }
+  h1 { font-size: min(8.55vw, 6.9rem) }
   .tagline { margin-inline: 0 }
-  .portrait { width: 106%; margin-left: -2%; max-width: 540px }
+
 }
 @media (min-width: 62rem) {
   :root { --header: calc(5.5rem + env(safe-area-inset-top)) }
   nav { position: static; flex-direction: row; gap: clamp(1rem, 2.35vw, 2.25rem); padding: 0; overflow: visible; box-shadow: none; font-size: .95rem }
   nav a { padding-inline: 0 }
   nav .button { padding: .73rem 1.35rem }
-  .intro { padding-block: clamp(3rem, 5vw, 5.5rem) clamp(7rem, 9vw, 9rem) }
+
   .title, .tagline { font-size: clamp(1rem, 1.34vw, 1.15rem) }
   .tagline { margin-top: 1.3rem }
   .copy .button { font-size: 1rem; padding: .95rem 1.6rem }
@@ -206,7 +236,7 @@ summary, #skills article p { margin-top: 1rem }
 .details::after { content: ""; position: absolute; inset: 0; border-radius: 24px }
 #projects article:is(:hover,:focus-within), figure:is(:hover,:focus-within) {
   border-color: var(--plum);
-  box-shadow: 0 10px 26px #5b3a5e1c;
+  box-shadow: 0 10px 26px #721b331c;
 }
 figure button { display: grid; width: 100%; aspect-ratio: 1.6; border-radius: 14px; overflow: hidden; cursor: zoom-in; background: var(--lilac) }
 figure img { width: 100%; height: 100%; min-height: 0; object-fit: cover; object-position: top }
@@ -289,4 +319,65 @@ dialog { scroll-padding-block: 6rem }
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+/* A two-sided photograph. The button covers the print for touch and keyboard use. */
+.portrait { perspective: 1100px; container-type: inline-size }
+.print { transform-style: preserve-3d; transform: rotate(5deg) }
+.paper { backface-visibility: hidden; -webkit-backface-visibility: hidden }
+.front { position: relative }
+.back {
+  position: absolute; inset: 0;
+  transform: rotateY(180deg);
+  display: grid; align-content: center; justify-items: center; gap: 5cqw;
+  padding: 10% 12%;
+  background: repeating-linear-gradient(transparent 0 calc(8cqw - 1px),#b84a641c calc(8cqw - 1px) 8cqw), #fffaf3;
+  outline: 1px solid var(--pink); outline-offset: -3cqw;
+}
+.back p { font: 400 6.5cqw/1.23 Caveat, cursive; padding: 0 }
+.back span { font: 400 12cqw/1.2 Pinyon, cursive; color: var(--plum) }
+.back svg { width: 8cqw; height: 8cqw; fill: #b13854 }
+.flip { position: absolute; inset: 0; width: 100%; transform: rotate(5deg); z-index: 1 }
+.flip svg {
+  position: absolute; right: 1%; bottom: 0; width: clamp(32px, 11cqw, 44px);
+  padding: 2.2cqw; border-radius: 50%; background: var(--cream);
+  fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+}
+.flip:is(:hover,:focus-visible) svg { background: var(--pink) }
+.portrait.is-open .print { transform: rotate(-3deg) rotateY(180deg) }
+.is-open .flip { transform: rotate(-3deg) }
+.cherries,.glints,.doodle { pointer-events: none }
+dialog:has(.controls:not([hidden])) .content img { touch-action: pan-y pinch-zoom }
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes write { from { clip-path: inset(-30% 100% -40% -20%) } to { clip-path: inset(-30% -20% -40% -20%) } }
+  @keyframes ink { from { stroke-dashoffset: 1 } to { stroke-dashoffset: 0 } }
+  @keyframes shimmer { 0%,100% { scale: 1 } 45% { scale: 1.4; rotate: 14deg } }
+  @keyframes swing { 25% { rotate: 12deg } 55% { rotate: -8deg } 78% { rotate: 4deg } }
+  @keyframes settle { from { translate: 0 -14px; rotate: -5deg; opacity: .25 } }
+  @keyframes appear { from { opacity: 0; scale: .97; translate: 0 10px } }
+  @keyframes slide { from { opacity: .2; translate: var(--slide-from, 0) 0 } }
+  .copy { animation: enter .5s ease-out }
+  h1 em { animation: write 1s .12s ease-in-out backwards }
+  .portrait { animation: settle .72s ease-out }
+  .doodle path { stroke-dasharray: 1; animation: ink .85s .6s ease-out backwards }
+  .glints use { transform-box: fill-box; transform-origin: center; animation: shimmer .7s .65s 2 }
+  .glints use:nth-child(2) { animation-delay: .9s }
+  .cherries { transform-origin: 60% 15%; animation: swing 1s .45s }
+  .portrait:is(:hover,:focus-within) .cherries { animation: swing .8s }
+  .print { transition: transform .68s cubic-bezier(.23,.76,.28,1) }
+  .portrait:not(.is-open):focus-within .print { transform: rotate(2deg) }
+  .flip, .flip svg { transition: transform .45s, background .25s }
+  .flip[aria-expanded=true] svg { transform: rotate(180deg) }
+  .button, #projects article, figure { transition: translate .24s, box-shadow .24s, background .24s }
+  :is(.button, #projects article, figure):focus-within { translate: 0 -3px }
+  .button:active { translate: 0 1px }
+  dialog[open], details[open] ul { animation: appear .22s ease-out }
+  .content { overflow-x: clip }
+  dialog[open] .content img { animation: slide .26s ease-out }
+  @media (max-width: 61.99rem) { nav:not([hidden]) { animation: appear .18s ease-out } }
+  @media (hover: hover) {
+    .portrait:not(.is-open):hover .print { transform: rotate(2deg) rotateX(var(--pitch,0deg)) rotateY(var(--yaw,0deg)) }
+    .button:hover, #projects article:hover, figure:hover { translate: 0 -4px }
+    .logo:hover svg { animation: shimmer .5s }
+  }
 }
