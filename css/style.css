@@ -659,3 +659,23 @@ summary::-webkit-details-marker { display: none }
   #projects article:not([inert]) .project-sticker { animation: settle .55s .1s backwards }
   #projects article:hover .project-sticker { animation: swing .7s ease }
 }
+
+.timeline .honor {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  width: fit-content;
+  max-width: 100%;
+  margin-top: 1rem;
+  padding: .55rem 1rem .55rem .8rem;
+  color: var(--plum);
+  background: #ffe5ec;
+  border: 1px solid var(--pink);
+  border-radius: .9rem;
+  box-shadow: 0 3px 0 #f6c9d6;
+  font-size: 1.1rem;
+  font-weight: 800;
+  line-height: 1.35;
+}
+.honor svg { width: 1.7rem; height: 2.1rem; flex: none }
+.honor small { display: inline-block; font-size: .92rem; font-weight: 600 }
