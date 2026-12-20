@@ -162,7 +162,7 @@ h1 em { display: block; font: 400 1.14em/.98 Pinyon, cursive; letter-spacing: -.
 .cherries { position: absolute; bottom: -3%; left: -18%; width: 33%; height: auto; transform: rotate(-12deg); filter: drop-shadow(0 4px 3px #5f182330) }
 .glints { position: absolute; width: 19%; top: 10%; left: -18%; fill: #b13854 }
 .doodle { position: absolute; width: 23%; right: -18%; top: 6%; stroke: #a02443; fill: none; stroke-width: 4; stroke-linecap: round }
-#about { position: relative; background: var(--plum); color: var(--cream); padding-top: 3.5rem }
+#about { position: relative; background: var(--plum); color: var(--cream); padding-block: clamp(3rem, 5vw, 4.5rem) }
 #about::before { content: ""; position: absolute; bottom: calc(100% - 1px); left:0; right:0; height: 18px; background: radial-gradient(circle at 50% 100%, var(--plum) 17px,transparent 18px) 0 0 / 34px 18px repeat-x }
 #about h2 { color: var(--cream); margin-bottom: 1.2rem }
 #about h2::before, #about h2::after { color: var(--pink) }
@@ -417,7 +417,7 @@ summary::-webkit-details-marker { display: none }
 .roles span { display: block; margin-bottom: .45rem; color: #9c2847; font: 750 .8rem/1.5 "Nunito Sans",sans-serif; letter-spacing: .05em }
 .roles p { padding-bottom: 1.5rem }
 #skills article { position: relative; border-radius: 3px; background: #fffdf8; border: 0; box-shadow: 0 6px 15px #721b3314 }
-#skills .grid { gap: 2rem; margin-top: 3rem; align-items: start }
+#skills .grid { gap: 2rem; margin-top: 2.5rem }
 #skills article::before { top: -9px; left: auto; right: 16px; width: 55px; height: 22px; transform: rotate(12deg) }
 #skills article:nth-child(2)::before, #skills article:nth-child(3)::before { background: #dfc8e7; transform: rotate(-12deg) }
 #skills summary { border-top: 1px dashed var(--pink); margin-top: 1.3rem; font-size: .95rem }
@@ -515,9 +515,9 @@ summary::-webkit-details-marker { display: none }
   .filters button, .copy-email { transition: background .2s, color .2s, scale .15s }
   .band details[open] > p { animation: unfold .32s ease-out }
   details[open] li { animation: unfold .28s backwards; animation-delay: var(--lag) }
-  .roles summary span, #skills article > span { transition: translate .24s, background .24s }
+  .roles summary span, #skills .skill-tags span { transition: translate .24s, background .24s }
   .roles summary:is(:hover, :focus-visible) span { translate: 5px 0 }
-  #skills article:hover > span { background: #f8c9d5; translate: 0 -3px }
+  #skills article:hover .skill-tags span { background: #f8c9d5; translate: 0 -3px }
   #skills article span:nth-of-type(2) { transition-delay: .05s }
   #skills article span:nth-of-type(3) { transition-delay: .1s }
   #skills article span:nth-of-type(4) { transition-delay: .15s }
@@ -679,3 +679,10 @@ summary::-webkit-details-marker { display: none }
 }
 .honor svg { width: 1.7rem; height: 2.1rem; flex: none }
 .honor small { display: inline-block; font-size: .92rem; font-weight: 600 }
+#about p, #contact p, .certificate-note { text-wrap: balance }
+#skills article { display: flex; flex-direction: column }
+#skills details { margin-top: auto }
+.timeline .strand, .certificate-note { margin-top: .45rem }
+.timeline .strand strong { display: inline; color: var(--plum); font-size: inherit; white-space: nowrap }
+.timeline > p + p:not(.honor) { margin-top: .35rem }
+.timeline .school h3 { text-wrap: pretty }

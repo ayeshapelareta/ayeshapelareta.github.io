@@ -70,9 +70,8 @@ document.querySelectorAll('#projects article').forEach(card => {
     opener = card.querySelector('button');
     heading.textContent = card.querySelector('h3').textContent;
     const preview = card.firstElementChild.cloneNode(true);
-    const summary = card.querySelector('p').cloneNode(true);
     const details = card.querySelector('template').content.cloneNode(true);
-    content.replaceChildren(preview, summary, details);
+    content.replaceChildren(preview, details);
     dialog.showModal();
     dialog.scrollTop = 0;
   };
