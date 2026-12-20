@@ -508,3 +508,11 @@ document.querySelectorAll('.sticker-swap').forEach(button => {
     }
   });
 });
+
+// Reuse the project filters so the coding example stays in sync with the slideshow.
+document.querySelectorAll('[data-show-kind]').forEach(link => {
+  link.addEventListener('click', event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    document.querySelector('#projects [data-filter="' + link.dataset.showKind + '"]').click();
+  });
+});
