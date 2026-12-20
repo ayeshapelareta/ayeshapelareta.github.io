@@ -418,7 +418,7 @@ summary::-webkit-details-marker { display: none }
 .roles span { display: block; margin-bottom: .45rem; color: #9c2847; font: 750 .8rem/1.5 "Nunito Sans",sans-serif; letter-spacing: .05em }
 .roles p { padding-bottom: 1.5rem }
 #skills article { position: relative; border-radius: 3px; background: #fffdf8; border: 0; box-shadow: 0 6px 15px #721b3314 }
-#skills .grid { gap: 2rem; margin-top: 2.5rem }
+#skills .grid { gap: 2rem; margin-top: 0 }
 #skills article::before { top: -9px; left: auto; right: 16px; width: 55px; height: 22px; transform: rotate(12deg) }
 #skills article:nth-child(2)::before, #skills article:nth-child(3)::before { background: #dfc8e7; transform: rotate(-12deg) }
 #skills summary { border-top: 1px dashed var(--pink); margin-top: 1.3rem; font-size: .95rem }
@@ -567,16 +567,11 @@ summary::-webkit-details-marker { display: none }
 /* Certificate carousel and full-screen viewer */
 .certificate-list {
   display: flex; position: relative; overflow-x: auto; scroll-snap-type: x mandatory;
-  border: 1px solid #bd7888; background: #fffcf8; box-shadow: 4px 5px #f9dce1;
 }
 .certificate-list a {
-  min-width: 0; flex: 0 0 100%; scroll-snap-align: start; padding: clamp(1rem, 3vw, 2rem);
+  min-width: 0; flex: 0 0 100%; scroll-snap-align: start;
   text-decoration: none; cursor: zoom-in; outline-offset: -5px;
 }
-.certificate-list img { width: 100%; height: min(59vw, 46dvh, 425px); object-fit: contain; display: block }
-.certificate-list strong { font: 700 clamp(1.6rem,3vw,2rem)/1.15 var(--serif); margin: 1rem 0 .4rem }
-.certificate-list a:hover strong { text-decoration: underline; text-decoration-color: var(--pink) }
-.certificate-list span { font-weight: 500; color: var(--cocoa) }
 .cert-actions, .cert-footer { display: flex; gap: 1rem; align-items: center; justify-content: center }
 .cert-actions button {
   width: 46px; height: 46px; border-radius: 50%; font-size: 1.45rem;
@@ -584,7 +579,6 @@ summary::-webkit-details-marker { display: none }
 }
 .cert-actions button:hover { box-shadow: 0 4px var(--pink) }
 .cert-actions span { font-variant-numeric: tabular-nums }
-.certificate-gallery .cert-actions { margin-top: 1.4rem }
 #certificate-viewer {
   width: 100%; max-width: none; height: 100dvh; max-height: none;
   border-radius: 0; margin: 0; text-align: left;
@@ -604,8 +598,8 @@ summary::-webkit-details-marker { display: none }
 .certificate-list { scrollbar-width: none }
 .certificate-list::-webkit-scrollbar { display: none }
 .thumbnails {
-  margin: 1rem auto 1.6rem; display: grid; gap: clamp(.35rem, 1vw, .85rem);
-  grid-template-columns: repeat(4, minmax(0,1fr)); max-width: 480px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0,1fr));
 }
 .thumbnails button { background: white; border: 2px solid #deb3ba; border-radius: 8px; padding: 4px; min-height: 44px }
 .thumbnails img { width: 100%; aspect-ratio: 1.55; display: block; object-fit: contain }
@@ -617,7 +611,6 @@ summary::-webkit-details-marker { display: none }
   .thumbnails button:is(:focus-visible, :hover) { transform: translateY(-3px) }
 }
 
-.certificate-gallery .cert-actions { gap: clamp(.5rem, 2vw, 1rem) }
 .cert-actions .cert-playback {
   width: 5.5rem; border-radius: 2rem; border: 1px solid var(--plum);
   background: var(--cream); color: var(--plum); font-size: .93rem;
@@ -687,3 +680,115 @@ summary::-webkit-details-marker { display: none }
 .timeline .strand strong { display: inline; color: var(--plum); font-size: inherit; white-space: nowrap }
 .timeline > p + p:not(.honor) { margin-top: .35rem }
 .timeline .school h3 { text-wrap: pretty }
+
+/* Small sticker swaps beside section titles */
+.sticker-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(.5rem, 1.2vw, 1rem);
+  margin-bottom: 2rem;
+}
+.sticker-title h2 { margin: 0 }
+.sticker-title h2::before, .sticker-title h2::after { content: none }
+.sticker-swap {
+  width: clamp(3.25rem, 6vw, 4.7rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  flex: none;
+  transform: rotate(9deg);
+}
+.sticker-swap svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(1px 3px 2px #721b332b);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sticker-swap { transition: transform .25s }
+  .sticker-swap:is(:hover, :focus-visible) { transform: rotate(-7deg) scale(1.1) }
+  .sticker-swap:active { transform: scale(.94) }
+}
+
+
+/* Certificate showcase */
+#certifications .narrow { max-width: 1030px }
+.certificate-gallery {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  background: #fffdfa;
+  padding: clamp(.85rem, 2.4vw, 1.75rem);
+  border: 1px solid #efd0d4;
+  border-radius: 18px;
+  box-shadow: 0 8px 26px #721b3310;
+  margin-bottom: 1.5rem;
+}
+.certificate-list { grid-column: 1 / -1 }
+.certificate-list a {
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  grid-template-rows: repeat(5, auto);
+  align-content: start;
+  justify-items: center;
+  align-items: start;
+  gap: .5rem;
+  padding: 3px;
+  outline-offset: -2px;
+}
+.certificate-list img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1.42;
+  object-fit: contain;
+  padding: clamp(.45rem, 1.4vw, 1rem);
+  background: #f8eef0;
+  border-radius: 10px;
+}
+.certificate-list strong {
+  font: 700 clamp(1.65rem, 3vw, 2.35rem)/1.08 var(--serif);
+  margin: .65rem 0 0;
+  text-wrap: balance;
+}
+.certificate-list span { font-size: .92rem; font-weight: 600; color: #805461; text-wrap: balance }
+#certifications .certificate-note { font-size: 1rem; margin: 0; color: var(--cocoa); line-height: 1.55 }
+.certificate-list b {
+  display: inline-flex;
+  gap: .5rem;
+  align-items: center;
+  font-size: .95rem;
+  padding: .5rem 0;
+}
+.certificate-list b svg { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 2 }
+.certificate-list a:is(:hover,:focus-visible) b { text-decoration: underline; text-underline-offset: .24rem }
+.certificate-gallery .thumbnails {
+  grid-row: 2;
+  width: 100%;
+  margin: 0 auto;
+  max-width: 410px;
+  gap: clamp(.3rem, 1vw, .75rem);
+}
+.certificate-gallery .cert-actions { margin: 0; gap: clamp(.4rem, 1vw, .9rem) }
+.certificate-gallery .cert-actions button { width: 44px; height: 44px }
+.certificate-gallery .cert-actions .cert-playback { width: 4.75rem }
+.certificate-gallery .cert-actions span { min-width: 2.5rem; font-size: .95rem }
+@media (min-width: 52rem) {
+  .certificate-gallery {
+    grid-template-columns: minmax(0, 1fr) 40%;
+    align-items: center;
+    gap: 1.35rem clamp(1.25rem, 3vw, 2.75rem);
+  }
+  .certificate-list a {
+    grid-template-columns: minmax(0, 1fr) 40%;
+    grid-template-rows: 1fr auto auto 1fr;
+    align-content: stretch;
+    column-gap: clamp(1.25rem, 3vw, 2.75rem);
+    text-align: left;
+    justify-items: start;
+  }
+  .certificate-list img { grid-row: 1 / 5; align-self: center }
+  .certificate-list strong { align-self: end; margin: 0 }
+  .certificate-list b { margin-top: .4rem }
+  .certificate-gallery .thumbnails { margin: 0; justify-self: center }
+  .certificate-gallery .cert-actions { grid-area: 2 / 2; justify-content: start }
+}

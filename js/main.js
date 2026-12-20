@@ -468,3 +468,26 @@ function setupCertificates() {
   setupSwipe(stage, step);
   select(0);
 }
+
+document.querySelectorAll('.sticker-swap').forEach(button => {
+  const designs = [...button.querySelectorAll('svg')];
+  let index = 0;
+  function showSticker() {
+    designs.forEach((svg, i) => svg.toggleAttribute('hidden', i !== index));
+    const next = designs[(index + 1) % designs.length].dataset.name;
+    button.title = 'Switch to the ' + next + ' sticker';
+    button.setAttribute('aria-label', designs[index].dataset.name + ' sticker. ' + button.title);
+  }
+  showSticker();
+  button.addEventListener('click', () => {
+    index = (index + 1) % designs.length;
+    showSticker();
+    if (motion.matches) {
+      designs[index].animate([
+        { transform: 'scale(.7) rotate(-16deg)' },
+        { transform: 'scale(1.12) rotate(6deg)' },
+        { transform: 'none' }
+      ], { duration: 360, easing: 'ease-out' });
+    }
+  });
+});
