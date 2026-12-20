@@ -106,7 +106,7 @@ if (window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
       }
     });
   });
-  document.querySelectorAll('.band h2, article, .roles details, .credential, .timeline, .school, .stamp, #experience img').forEach(item => observer.observe(item));
+  document.querySelectorAll('.band h2, article, .roles details, .credential, .timeline, .school, .stamp, #experience .bouquet').forEach(item => observer.observe(item));
 }
 
 // Turn the photograph over with a tap, click, Enter or Space.

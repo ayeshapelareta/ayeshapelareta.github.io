@@ -329,7 +329,8 @@ dialog { scroll-padding-block: 6rem }
 .flip:is(:hover,:focus-visible) svg { background: var(--pink) }
 .portrait.is-open .print { transform: rotate(-3deg) rotateX(0deg) rotateY(var(--turn, 180deg)) }
 .is-open .flip { transform: rotate(-3deg) }
-.cherries,.glints,.doodle { pointer-events: none }
+.cherries,.glints,.doodle,.bouquet,.stamp { pointer-events: none }
+.bouquet, .stamp { filter: drop-shadow(0 3px 2px #721b3326) }
 
 @media (prefers-reduced-motion: no-preference) {
   @keyframes write { from { clip-path: inset(-30% 100% -40% -20%) } to { clip-path: inset(-30% -20% -40% -20%) } }
@@ -402,7 +403,7 @@ dialog { scroll-padding-block: 6rem }
 }
 .experience-layout { display: grid; gap: 2rem; max-width: 1050px; text-align: center; align-items: center }
 .experience-layout h2 { margin-bottom: .5rem }
-.experience-layout img { margin-top: 1rem; transform: rotate(10deg) }
+.experience-layout .bouquet { width: 106px; margin-top: 1rem; transform: rotate(10deg) }
 .roles { text-align: left; background: #fffaf6; padding: .6rem 5%; box-shadow: 0 9px 25px #721b3310 }
 .roles details + details { border-top: 1px dashed #bf7686 }
 .band summary {
@@ -433,14 +434,14 @@ summary::-webkit-details-marker { display: none }
 .credential svg { stroke: currentColor; color: var(--plum); fill: none; stroke-width: 1.8; max-width: 22% }
 #contact .narrow { position: relative; max-width: 780px; padding: 3rem 4%; background: #fffaf6; border: 1px solid var(--pink); box-shadow: 5px 6px 0 #f7cdd6,0 14px 32px #721b3317 }
 #contact h2 { margin-bottom: .7rem }
-.stamp { position: absolute; top: 1rem; right: 1rem; border: 3px dotted var(--pink); padding: .35rem; transform: rotate(9deg) }
+.stamp { position: absolute; top: 1.5rem; right: 1.5rem; width: 76px; transform: rotate(9deg) }
 #contact .actions { margin-top: 1.4rem }
 #contact a.button { min-height: 46px; padding-inline: .9rem; font-size: .94rem }
 @media(min-width: 56rem) {
   .experience-layout { grid-template-columns: 39% 1fr }
 }
 @media(max-width: 55.99rem) {
-  .experience-layout img { display: none }
+  .experience-layout .bouquet { display: none }
 }
 @media(max-width: 40rem) {
   .stamp { position: static; width: 64px; height: auto; margin-bottom: .5rem }
@@ -450,7 +451,7 @@ summary::-webkit-details-marker { display: none }
   #certifications h2::before, #certifications h2::after { content: none }
 }
 @media(prefers-reduced-motion: no-preference) {
-  .band summary::after, .about-link svg, .stamp, .experience-layout img { transition: transform .3s ease }
+  .band summary::after, .about-link svg, .stamp, .experience-layout .bouquet { transition: transform .3s ease }
   .band details[open] p { animation: enter .25s ease }
   .about-link:hover svg { transform: translate(3px,3px) rotate(45deg) }
   #contact .narrow:hover .stamp, .experience-layout:focus-within img { transform: rotate(-8deg) }
@@ -509,7 +510,7 @@ summary::-webkit-details-marker { display: none }
   .school.arrive .hand, .timeline.arrive > .hand {
     display: inline-block; animation: write .85s .12s backwards;
   }
-  #experience img.arrive { animation: swing 1s .2s }
+  #experience .bouquet.arrive { animation: swing 1s .2s }
   .stamp.arrive { animation: stamp-in .54s ease-out backwards }
   .filters button:active, .copy-email:active { scale: .96 }
   .filters button, .copy-email { transition: background .2s, color .2s, scale .15s }
