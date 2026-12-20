@@ -66,8 +66,8 @@ dialog.addEventListener('close', () => {
 });
 
 document.querySelectorAll('#projects article').forEach(card => {
-  card.querySelector('button').onclick = () => {
-    opener = card.querySelector('button');
+  card.querySelector('.details').onclick = () => {
+    opener = card.querySelector('.details');
     heading.textContent = card.querySelector('h3').textContent;
     const preview = card.firstElementChild.cloneNode(true);
     const details = card.querySelector('template').content.cloneNode(true);
@@ -244,16 +244,21 @@ function setupPlayback(gallery, list, viewer, count, step) {
     const reading = gallery.querySelector(':focus-visible:not(.cert-playback)');
     const play = count > 1 && inView && !document.hidden && !viewer.open &&
       !paused && !hovered && !touching && !reading;
-    counter.setAttribute('aria-live', play ? 'off' : 'polite');
+    counter?.setAttribute('aria-live', play ? 'off' : 'polite');
     if (play) timer = setTimeout(() => step(1), 5000);
   }
 
   function setPaused(value) {
     paused = value;
-    toggle.textContent = paused ? toggle.dataset.play : toggle.dataset.pause;
+    if (toggle) toggle.textContent = paused ? toggle.dataset.play : toggle.dataset.pause;
     scheduleSlide();
   }
-  toggle.onclick = () => setPaused(!paused);
+  if (toggle) toggle.onclick = () => setPaused(!paused);
+  else list.addEventListener('keydown', event => {
+    if (event.key !== ' ') return;
+    event.preventDefault();
+    if (!event.repeat) setPaused(!paused);
+  });
   motion.addEventListener('change', () => {
     if (!motion.matches) setPaused(true);
   });
@@ -355,7 +360,7 @@ function setupProjects() {
     event.preventDefault();
     const moveFocus = track.contains(document.activeElement);
     step(event.key === 'ArrowLeft' ? -1 : 1);
-    if (moveFocus) visible[index].querySelector('button').focus({ preventScroll: true });
+    if (moveFocus) visible[index].querySelector('.details').focus({ preventScroll: true });
   });
   dialog.addEventListener('close', schedule);
   setupSwipe(track, step);
@@ -379,41 +384,62 @@ function setupCertificates() {
   let selected = 0;
 
   gallery.hidden = false;
-  const thumbnails = gallery.querySelector('.thumbnails');
-  const buttons = certificates.map((card, index) => {
-    const button = document.createElement('button');
-    const preview = card.querySelector('img').cloneNode();
-    preview.alt = '';
-    button.type = 'button';
-    button.setAttribute('aria-label', card.querySelector('strong').textContent);
-    button.append(preview);
-    button.onclick = () => select(index, Math.sign(index - selected));
-    thumbnails.append(button);
-    return button;
+  list.classList.add('enhanced');
+  list.setAttribute('aria-label', 'Certificates. Hover near an edge, swipe, or use arrow keys to browse. Press Space to pause or resume.');
+  const scheduleSlide = setupPlayback(gallery, list, viewer, count, step);
+
+  // Move once per edge entry. Ignore brief crossings, touch and the open viewer.
+  let edge = 0;
+  let dwell;
+  function resetEdge() {
+    clearTimeout(dwell);
+    edge = 0;
+    delete gallery.dataset.edge;
+  }
+  gallery.addEventListener('pointermove', event => {
+    if (event.pointerType !== 'mouse' || viewer.open || event.buttons) return;
+    const bounds = gallery.getBoundingClientRect();
+    const x = event.clientX - bounds.left;
+    const zone = Math.min(115, bounds.width * .16);
+    const next = x < zone ? -1 : x > bounds.width - zone ? 1 : 0;
+    if (edge === next) return;
+    resetEdge();
+    if (!next) return;
+    edge = next;
+    gallery.dataset.edge = edge < 0 ? 'left' : 'right';
+    dwell = setTimeout(() => {
+      if (!viewer.open && !document.hidden && gallery.matches(':hover')) step(edge);
+    }, 320);
+  });
+  gallery.addEventListener('pointerleave', resetEdge);
+  gallery.addEventListener('pointerdown', resetEdge);
+  window.addEventListener('blur', resetEdge);
+  gallery.addEventListener('keydown', event => {
+    if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+    event.preventDefault();
+    resetEdge();
+    step(event.key === 'ArrowLeft' ? -1 : 1);
   });
 
-  function updateCounter() {
-    gallery.querySelector('.cert-actions span').textContent = (selected + 1) + ' / ' + count;
-    buttons.forEach((button, index) => {
-      button.setAttribute('aria-pressed', String(index === selected));
-    });
-  }
-  gallery.querySelector('.cert-actions').hidden = count < 2;
-  viewer.querySelectorAll('[data-step]').forEach(button => button.hidden = count < 2);
-
-  const scheduleSlide = setupPlayback(gallery, list, viewer, count, step);
 
   function select(index, direction = 0) {
     scheduleSlide();
     selected = (index + count) % count;
     const card = certificates[selected];
     const label = card.querySelector('strong').textContent;
-    updateCounter();
-    list.scrollTo({
-      left: card.offsetLeft,
-      behavior: direction && motion.matches ? 'smooth' : 'instant'
-    });
-    if (!viewer.open) return;
+    const focusCard = list.contains(document.activeElement);
+    certificates.forEach(item => { item.inert = item !== card; });
+    if (focusCard && !viewer.open) card.focus({ preventScroll: true });
+    if (!viewer.open) {
+      if (motion.matches && direction) {
+        card.getAnimations().forEach(animation => animation.cancel());
+        card.animate([
+          { transform: 'translateX(' + direction * 6 + '%)', opacity: .2 },
+          { transform: 'none', opacity: 1 }
+        ], { duration: 320, easing: 'ease-out' });
+      }
+      return;
+    }
     title.textContent = label;
     original.href = card.href;
     viewer.querySelector('.cert-actions span').textContent = (selected + 1) + ' / ' + count;
@@ -433,6 +459,7 @@ function setupCertificates() {
       if (event.ctrlKey || event.metaKey || event.shiftKey) return;
       event.preventDefault();
 
+      resetEdge();
       viewer.showModal();
       select(i);
     });
@@ -454,17 +481,7 @@ function setupCertificates() {
     if (event.key === 'ArrowRight') step(1);
   });
 
-  // Native swipe scrolling on the preview strip, horizontal gestures in the viewer.
-  list.addEventListener('scroll', () => {
-    if (viewer.open) return;
-    scheduleSlide();
-    const nearest = certificates.reduce((best, card, i) =>
-      Math.abs(list.scrollLeft - card.offsetLeft) <
-      Math.abs(list.scrollLeft - certificates[best].offsetLeft) ? i : best, 0);
-    if (nearest === selected) return;
-    selected = nearest;
-    updateCounter();
-  });
+  setupSwipe(list, step);
   setupSwipe(stage, step);
   select(0);
 }
