@@ -229,7 +229,14 @@ document.querySelectorAll('.timeline li').forEach((item, i) => {
   item.style.setProperty('--lag', i * 42 + 'ms');
 });
 
+const slideIntervalMs = 8000;
+
 function setupPlayback(gallery, list, viewer, count, step) {
+  const arrows = gallery.querySelector('.slide-arrows');
+  arrows.hidden = count < 2;
+  arrows.querySelectorAll('button').forEach(button => {
+    button.onclick = () => step(Number(button.dataset.step));
+  });
   // Only the preview carousel rotates. A manual pause survives other interactions.
   const counter = gallery.querySelector('.cert-actions span');
   let timer;
@@ -244,7 +251,7 @@ function setupPlayback(gallery, list, viewer, count, step) {
     const play = count > 1 && inView && !document.hidden && !viewer.open &&
       !paused && !hovered && !touching && !reading;
     counter?.setAttribute('aria-live', play ? 'off' : 'polite');
-    if (play) timer = setTimeout(() => step(1), 5000);
+    if (play) timer = setTimeout(() => step(1), slideIntervalMs);
   }
 
   function setPaused(value) {
@@ -316,7 +323,7 @@ function setupEdgeHover(gallery, viewer, step) {
   }
   gallery.addEventListener('pointermove', event => {
     if (event.pointerType !== 'mouse' || viewer.open || event.buttons) return;
-    if (event.target.closest('.sticker-swap')) return resetEdge();
+    if (event.target.closest('.sticker-swap, .slide-arrows')) return resetEdge();
     const bounds = gallery.getBoundingClientRect();
     const x = event.clientX - bounds.left;
     const zone = Math.min(115, bounds.width * .16);
@@ -505,7 +512,7 @@ function setupCertificates() {
   function step(delta) {
     if (count > 1) select(selected + delta, delta);
   }
-  document.querySelectorAll('#certifications [data-step]').forEach(button => {
+  viewer.querySelectorAll('[data-step]').forEach(button => {
     button.onclick = () => step(Number(button.dataset.step));
   });
   viewer.addEventListener('keydown', event => {

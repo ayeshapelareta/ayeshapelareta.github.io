@@ -625,7 +625,19 @@ summary::-webkit-details-marker { display: none }
 }
 #projects .details { margin-top: auto }
 #projects article > p { margin-bottom: 1.75rem }
-#projects .cert-actions { margin-top: 2rem; gap: clamp(.5rem, 2vw, 1rem) }
+#projects .slide-arrows { margin-top: 1.65rem }
+.slide-arrows { display: flex; justify-content: center; gap: .85rem }
+.slide-arrows button {
+  display: grid; place-items: center; width: 46px; height: 46px;
+  border: 1px solid #c67e92; border-radius: 50%; background: #fffaf6; color: var(--plum);
+}
+.slide-arrows svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round }
+.slide-arrows [data-step="-1"] svg { transform: rotate(180deg) }
+.slide-arrows button:is(:hover, :focus-visible) { background: var(--plum); border-color: var(--plum); color: white }
+@media (prefers-reduced-motion: no-preference) {
+  .slide-arrows button { transition: background .2s, color .2s, transform .2s }
+  .slide-arrows button:active { transform: scale(.94) }
+}
 #projects { overflow: clip }
 @media (min-width: 50rem) {
   #projects .sliding article {
