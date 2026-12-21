@@ -273,7 +273,7 @@ function setupPlayback(gallery, list, viewer, count, step) {
   visibility.observe(list);
   document.addEventListener('visibilitychange', scheduleSlide);
   gallery.addEventListener('pointerenter', event => {
-    if (event.pointerType !== 'touch') hovered = true;
+    if (event.pointerType !== 'touch' && matchMedia('(any-hover: hover)').matches) hovered = true;
     scheduleSlide();
   });
   gallery.addEventListener('pointerleave', event => {
@@ -281,6 +281,7 @@ function setupPlayback(gallery, list, viewer, count, step) {
     scheduleSlide();
   });
   gallery.addEventListener('touchstart', () => {
+    hovered = false;
     touching = true;
     scheduleSlide();
   }, { passive: true });
@@ -297,22 +298,48 @@ function setupPlayback(gallery, list, viewer, count, step) {
   return scheduleSlide;
 }
 
-function setupSwipe(stage, step) {
-  let touch;
-  stage.addEventListener('touchstart', event => {
-    touch = event.touches.length === 1 ? event.touches[0] : null;
-  }, { passive: true });
-  stage.addEventListener('touchcancel', () => touch = null);
-  stage.addEventListener('touchend', event => {
-    if (!touch) return;
-    const dx = event.changedTouches[0].clientX - touch.clientX;
-    const dy = event.changedTouches[0].clientY - touch.clientY;
-    touch = null;
-    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.5) step(dx < 0 ? 1 : -1);
-  });
-}
+function setupSwipe(stage, step, transition, neighbor) {
+  let start;
+  let horizontal = false;
 
-// The same timer rules apply to projects and certificates.
+  function cancel() {
+    start = null;
+    transition.reset();
+  }
+
+  stage.addEventListener('touchstart', event => {
+    cancel();
+    horizontal = false;
+    if (event.touches.length === 1) start = event.touches[0];
+  }, { passive: true });
+
+  stage.addEventListener('touchmove', event => {
+    if (!start) return;
+    if (event.touches.length !== 1) return cancel();
+    const dx = event.touches[0].clientX - start.clientX;
+    const dy = event.touches[0].clientY - start.clientY;
+    if (!horizontal) {
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < 9) return;
+      if (Math.abs(dx) < Math.abs(dy) * 1.3) return cancel();
+      horizontal = true;
+    }
+    transition.drag(neighbor(dx < 0 ? 1 : -1), dx);
+  }, { passive: true });
+
+  stage.addEventListener('touchcancel', cancel);
+  stage.addEventListener('touchend', event => {
+    if (!start) return;
+    const dx = event.changedTouches[0].clientX - start.clientX;
+    const dy = event.changedTouches[0].clientY - start.clientY;
+    start = null;
+    const swipe = Math.abs(dx) >= Math.min(45, stage.clientWidth * .15) &&
+      Math.abs(dx) > Math.abs(dy) * 1.3;
+    // Suppress only the compatibility click after a drag. Taps still open the card.
+    if ((horizontal || swipe) && event.cancelable) event.preventDefault();
+    if (swipe) step(dx < 0 ? 1 : -1);
+    else transition.reset();
+  }, { passive: false });
+}
 // Keep the outgoing and incoming cards on one moving strip, including at wraparound.
 function createSlideTransition(cards, gap = 0) {
   const moving = new Map();
@@ -324,14 +351,37 @@ function createSlideTransition(cards, gap = 0) {
   }
   motion.addEventListener('change', stop);
 
-  return (next, direction = 0) => {
-    if (current === next && direction) return;
+  // Drag only the current card and its neighbor. Keep the current selection
+  // until release so a cancelled gesture never changes the accessible slide.
+  const offsets = new Map();
+  let stride;
+  function clearDrag() {
+    for (const item of offsets.keys()) {
+      item.style.removeProperty('transform');
+      item.style.removeProperty('visibility');
+    }
+    offsets.clear();
+  }
+  function animate(item, from, to, duration) {
+    const frame = x => ({ transform: 'translate3d(' + x + 'px,0,0)', visibility: 'visible' });
+    const animation = item.animate([frame(from), frame(to)], {
+      duration, easing: 'cubic-bezier(.25, .1, .2, 1)'
+    });
+    moving.set(item, animation);
+    animation.onfinish = () => {
+      if (moving.get(item) === animation) moving.delete(item);
+    };
+  }
+
+  function transition(next, direction = 0) {
+    if (current === next && direction) return transition.reset();
     const previous = current;
     current = next;
     const slide = previous && previous !== next && direction && motion.matches;
-    const starts = new Map();
+    const dragged = offsets.has(next);
+    const starts = new Map(dragged ? offsets : []);
+    clearDrag();
     if (slide) {
-      // Pick up in-flight slides at their actual positions on quick swipes or reversals.
       for (const item of moving.keys()) {
         const transform = getComputedStyle(item).transform;
         if (transform !== 'none') starts.set(item, new DOMMatrixReadOnly(transform).m41);
@@ -341,24 +391,36 @@ function createSlideTransition(cards, gap = 0) {
     cards.forEach(card => { card.inert = card !== next; });
     if (!slide) return;
 
-    const stride = next.getBoundingClientRect().width + gap;
+    const width = next.getBoundingClientRect().width + gap;
     const start = starts.get(previous) || 0;
-    const distance = start + direction * stride;
+    const distance = start + direction * width;
     starts.set(previous, start);
     starts.set(next, distance);
-    const frame = x => ({ transform: 'translate3d(' + x + 'px,0,0)', visibility: 'visible' });
-    for (const [item, x] of starts) {
-      const animation = item.animate([frame(x), frame(x - distance)], {
-        duration: 560, easing: 'cubic-bezier(.42, 0, .18, 1)'
-      });
-      moving.set(item, animation);
-      animation.onfinish = () => {
-        if (moving.get(item) === animation) moving.delete(item);
-      };
-    }
-  };
-}
+    const duration = dragged ? Math.max(140, 360 * Math.abs(distance) / width) : 560;
+    for (const [item, x] of starts) animate(item, x, x - distance, duration);
+  }
 
+  transition.drag = (next, dx) => {
+    if (!motion.matches || moving.size || next === current) return;
+    if (!offsets.size) stride = current.getBoundingClientRect().width + gap;
+    if (offsets.size && !offsets.has(next)) clearDrag();
+    const x = Math.max(-stride, Math.min(stride, dx));
+    offsets.set(current, x);
+    offsets.set(next, x + (dx < 0 ? stride : -stride));
+    offsets.forEach((offset, item) => {
+      item.style.visibility = 'visible';
+      item.style.transform = 'translate3d(' + offset + 'px,0,0)';
+    });
+  };
+  transition.reset = () => {
+    if (motion.matches) offsets.forEach((x, item) => {
+      animate(item, x, item === current ? 0 : x - offsets.get(current), 220);
+    });
+    clearDrag();
+  };
+  motion.addEventListener('change', clearDrag);
+  return transition;
+}
 
 function setupProjects() {
   const area = document.querySelector('#projects .wrap');
@@ -401,7 +463,7 @@ function setupProjects() {
     if (moveFocus) visible[index].querySelector('.details').focus({ preventScroll: true });
   });
   dialog.addEventListener('close', schedule);
-  setupSwipe(track, step);
+  setupSwipe(track, step, transition, delta => visible[(index + delta + visible.length) % visible.length]);
   show(0);
 }
 
@@ -483,8 +545,8 @@ function setupCertificates() {
     if (event.key === 'ArrowRight') step(1);
   });
 
-  setupSwipe(list, step);
-  setupSwipe(stage, step);
+  setupSwipe(list, step, previewSlide, delta => certificates[(selected + delta + count) % count]);
+  setupSwipe(stage, step, fullSlide, delta => images[(selected + delta + count) % count]);
   select(0);
 }
 
