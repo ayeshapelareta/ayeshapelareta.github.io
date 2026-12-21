@@ -231,7 +231,6 @@ document.querySelectorAll('.timeline li').forEach((item, i) => {
 
 function setupPlayback(gallery, list, viewer, count, step) {
   // Only the preview carousel rotates. A manual pause survives other interactions.
-  const toggle = gallery.querySelector('.cert-playback');
   const counter = gallery.querySelector('.cert-actions span');
   let timer;
   let inView = false;
@@ -241,7 +240,7 @@ function setupPlayback(gallery, list, viewer, count, step) {
 
   function scheduleSlide() {
     clearTimeout(timer);
-    const reading = gallery.querySelector(':focus-visible:not(.cert-playback)');
+    const reading = gallery.querySelector(':focus-visible');
     const play = count > 1 && inView && !document.hidden && !viewer.open &&
       !paused && !hovered && !touching && !reading;
     counter?.setAttribute('aria-live', play ? 'off' : 'polite');
@@ -250,12 +249,10 @@ function setupPlayback(gallery, list, viewer, count, step) {
 
   function setPaused(value) {
     paused = value;
-    if (toggle) toggle.textContent = paused ? toggle.dataset.play : toggle.dataset.pause;
     scheduleSlide();
   }
-  if (toggle) toggle.onclick = () => setPaused(!paused);
-  else list.addEventListener('keydown', event => {
-    if (event.key !== ' ') return;
+  list.addEventListener('keydown', event => {
+    if (event.key !== ' ' || event.target.closest('button')) return;
     event.preventDefault();
     if (!event.repeat) setPaused(!paused);
   });
