@@ -625,9 +625,20 @@ summary::-webkit-details-marker { display: none }
 }
 #projects .details { margin-top: auto }
 #projects article > p { margin-bottom: 1.75rem }
-#projects .slide-arrows { margin-top: 1.65rem }
-.slide-arrows { display: flex; justify-content: center; gap: .85rem }
+/* The clipping windows move independently of the side controls. */
+.slide-frame {
+  --arrow-offset: -60px;
+  position: relative;
+  margin-inline: auto;
+  max-width: calc(100vw - 144px - 2 * max(env(safe-area-inset-left), env(safe-area-inset-right)));
+}
+.slide-arrows {
+  position: absolute; top: 50%; transform: translateY(-50%);
+  inset-inline: var(--arrow-offset); display: flex; justify-content: space-between;
+  z-index: 4; pointer-events: none;
+}
 .slide-arrows button {
+  pointer-events: auto; box-shadow: 0 3px 10px #721b3314;
   display: grid; place-items: center; width: 46px; height: 46px;
   border: 1px solid #c67e92; border-radius: 50%; background: #fffaf6; color: var(--plum);
 }
@@ -716,7 +727,9 @@ summary::-webkit-details-marker { display: none }
 
 /* Certificate showcase */
 #certifications .narrow { max-width: 1030px }
-.certificate-gallery {
+.certificate-gallery { margin-bottom: 1.5rem }
+.certificate-window {
+  overflow: hidden;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 1rem;
@@ -725,7 +738,6 @@ summary::-webkit-details-marker { display: none }
   border: 1px solid #efd0d4;
   border-radius: 18px;
   box-shadow: 0 8px 26px #721b3310;
-  margin-bottom: 1.5rem;
 }
 .certificate-list { grid-column: 1 / -1 }
 .certificate-list a {
@@ -780,7 +792,6 @@ summary::-webkit-details-marker { display: none }
 }
 
 /* Keep the preview height stable when captions change. */
-.certificate-gallery { position: relative; overflow: hidden }
 .certificate-list.enhanced {
   display: grid;
   grid-template-columns: minmax(0,1fr);
@@ -789,20 +800,17 @@ summary::-webkit-details-marker { display: none }
 }
 .certificate-list.enhanced a { grid-area: 1/1; align-content: center }
 .certificate-list.enhanced a[inert] { visibility: hidden; pointer-events: none }
-.certificate-gallery[data-edge]::after {
-  content: "";
-  position: absolute;
-  top: 50%;
-  width: .65rem;
-  height: .65rem;
-  border: solid var(--plum);
-  border-width: 2px 2px 0 0;
-  pointer-events: none;
+@media (max-width: 62rem) {
+  .slide-frame {
+    --arrow-offset: -26px;
+    max-width: calc(100vw - 70px - 2 * max(env(safe-area-inset-left), env(safe-area-inset-right)));
+  }
+  .slide-arrows button { width: 44px; height: 44px }
+  .slide-arrows svg { width: 20px; height: 20px }
+  .certificate-window { padding-inline: 1.4rem }
 }
-.certificate-gallery[data-edge="left"]::after { left: .65rem; transform: translateY(-50%) rotate(-135deg) }
-.certificate-gallery[data-edge="right"]::after { right: .65rem; transform: translateY(-50%) rotate(45deg) }
-@media (hover: hover) {
-  .certificate-gallery { padding-inline: clamp(1.7rem, 3vw, 2.25rem) }
+@media (max-width: 23rem) {
+  #projects .project-sticker { width: 56px; height: 54px; right: 10px }
 }
 @media (min-width: 52rem) {
   .certificate-list.enhanced a { align-content: stretch }
