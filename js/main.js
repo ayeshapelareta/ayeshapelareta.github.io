@@ -305,18 +305,49 @@ function setupSwipe(stage, step) {
   });
 }
 
+function setupEdgeHover(gallery, viewer, step) {
+  // Move once per edge entry. Ignore brief crossings, touch and the open viewer.
+  let edge = 0;
+  let dwell;
+  function resetEdge() {
+    clearTimeout(dwell);
+    edge = 0;
+    delete gallery.dataset.edge;
+  }
+  gallery.addEventListener('pointermove', event => {
+    if (event.pointerType !== 'mouse' || viewer.open || event.buttons) return;
+    if (event.target.closest('.sticker-swap')) return resetEdge();
+    const bounds = gallery.getBoundingClientRect();
+    const x = event.clientX - bounds.left;
+    const zone = Math.min(115, bounds.width * .16);
+    const next = x < zone ? -1 : x > bounds.width - zone ? 1 : 0;
+    if (edge === next) return;
+    resetEdge();
+    if (!next) return;
+    edge = next;
+    gallery.dataset.edge = edge < 0 ? 'left' : 'right';
+    dwell = setTimeout(() => {
+      if (!viewer.open && !document.hidden && gallery.matches(':hover')) step(edge);
+    }, 320);
+  });
+  gallery.addEventListener('pointerleave', resetEdge);
+  gallery.addEventListener('pointerdown', resetEdge);
+  window.addEventListener('blur', resetEdge);
+  return resetEdge;
+}
+
 // The same timer rules apply to projects and certificates.
 function setupProjects() {
   const area = document.querySelector('#projects .wrap');
   const track = area.querySelector('.grid');
   const cards = [...track.querySelectorAll('article')];
   const filters = area.querySelectorAll('[data-filter]');
-  const controls = area.querySelector('.cert-actions');
-  const counter = controls.querySelector('span');
+  const resetEdge = setupEdgeHover(track, dialog, step);
   let visible = cards;
   let index = 0;
 
-  controls.hidden = false;
+  track.setAttribute('role', 'group');
+  track.setAttribute('aria-label', 'Projects. Hover near an edge, swipe, or use arrow keys to browse.');
   track.classList.add('sliding');
   const schedule = setupPlayback(area, track, dialog, cards.length, step);
 
@@ -326,7 +357,6 @@ function setupProjects() {
     cards.forEach(card => {
       card.inert = card !== active;
     });
-    counter.textContent = (index + 1) + ' / ' + visible.length;
     if (direction && motion.matches) {
       active.animate([
         { transform: 'translateX(' + direction * 15 + '%)', opacity: .1 },
@@ -343,18 +373,17 @@ function setupProjects() {
 
   filters.forEach(button => {
     button.onclick = () => {
+      resetEdge();
       filters.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
       visible = cards.filter(card => button.dataset.filter === 'all' ||
         card.dataset.kind === button.dataset.filter);
       show(0, 1);
     };
   });
-  controls.querySelectorAll('[data-step]').forEach(button => {
-    button.onclick = () => step(Number(button.dataset.step));
-  });
   area.addEventListener('keydown', event => {
     if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
     event.preventDefault();
+    resetEdge();
     const moveFocus = track.contains(document.activeElement);
     step(event.key === 'ArrowLeft' ? -1 : 1);
     if (moveFocus) visible[index].querySelector('.details').focus({ preventScroll: true });
@@ -385,32 +414,7 @@ function setupCertificates() {
   list.setAttribute('aria-label', 'Certificates. Hover near an edge, swipe, or use arrow keys to browse. Press Space to pause or resume.');
   const scheduleSlide = setupPlayback(gallery, list, viewer, count, step);
 
-  // Move once per edge entry. Ignore brief crossings, touch and the open viewer.
-  let edge = 0;
-  let dwell;
-  function resetEdge() {
-    clearTimeout(dwell);
-    edge = 0;
-    delete gallery.dataset.edge;
-  }
-  gallery.addEventListener('pointermove', event => {
-    if (event.pointerType !== 'mouse' || viewer.open || event.buttons) return;
-    const bounds = gallery.getBoundingClientRect();
-    const x = event.clientX - bounds.left;
-    const zone = Math.min(115, bounds.width * .16);
-    const next = x < zone ? -1 : x > bounds.width - zone ? 1 : 0;
-    if (edge === next) return;
-    resetEdge();
-    if (!next) return;
-    edge = next;
-    gallery.dataset.edge = edge < 0 ? 'left' : 'right';
-    dwell = setTimeout(() => {
-      if (!viewer.open && !document.hidden && gallery.matches(':hover')) step(edge);
-    }, 320);
-  });
-  gallery.addEventListener('pointerleave', resetEdge);
-  gallery.addEventListener('pointerdown', resetEdge);
-  window.addEventListener('blur', resetEdge);
+  const resetEdge = setupEdgeHover(gallery, viewer, step);
   gallery.addEventListener('keydown', event => {
     if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
     event.preventDefault();
