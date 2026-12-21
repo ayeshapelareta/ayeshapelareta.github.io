@@ -337,10 +337,58 @@ function setupEdgeHover(gallery, viewer, step) {
 }
 
 // The same timer rules apply to projects and certificates.
+// Keep the outgoing and incoming cards on one moving strip, including at wraparound.
+function createSlideTransition(cards, gap = 0) {
+  const moving = new Map();
+  let current;
+
+  function stop() {
+    moving.forEach(animation => animation.cancel());
+    moving.clear();
+  }
+  motion.addEventListener('change', stop);
+
+  return (next, direction = 0) => {
+    if (current === next && direction) return;
+    const previous = current;
+    current = next;
+    const slide = previous && previous !== next && direction && motion.matches;
+    const starts = new Map();
+    if (slide) {
+      // Pick up in-flight slides at their actual positions on quick swipes or reversals.
+      for (const item of moving.keys()) {
+        const transform = getComputedStyle(item).transform;
+        if (transform !== 'none') starts.set(item, new DOMMatrixReadOnly(transform).m41);
+      }
+    }
+    stop();
+    cards.forEach(card => { card.inert = card !== next; });
+    if (!slide) return;
+
+    const stride = next.getBoundingClientRect().width + gap;
+    const start = starts.get(previous) || 0;
+    const distance = start + direction * stride;
+    starts.set(previous, start);
+    starts.set(next, distance);
+    const frame = x => ({ transform: 'translate3d(' + x + 'px,0,0)', visibility: 'visible' });
+    for (const [item, x] of starts) {
+      const animation = item.animate([frame(x), frame(x - distance)], {
+        duration: 560, easing: 'cubic-bezier(.42, 0, .18, 1)'
+      });
+      moving.set(item, animation);
+      animation.onfinish = () => {
+        if (moving.get(item) === animation) moving.delete(item);
+      };
+    }
+  };
+}
+
+
 function setupProjects() {
   const area = document.querySelector('#projects .wrap');
   const track = area.querySelector('.grid');
   const cards = [...track.querySelectorAll('article')];
+  const transition = createSlideTransition(cards, 26);
   const filters = area.querySelectorAll('[data-filter]');
   const resetEdge = setupEdgeHover(track, dialog, step);
   let visible = cards;
@@ -353,16 +401,7 @@ function setupProjects() {
 
   function show(next, direction = 0) {
     index = (next + visible.length) % visible.length;
-    const active = visible[index];
-    cards.forEach(card => {
-      card.inert = card !== active;
-    });
-    if (direction && motion.matches) {
-      active.animate([
-        { transform: 'translateX(' + direction * 15 + '%)', opacity: .1 },
-        { transform: 'none', opacity: 1 }
-      ], { duration: 400, easing: 'ease-out' });
-    }
+    transition(visible[index], direction);
     schedule();
   }
 
@@ -407,6 +446,13 @@ function setupCertificates() {
   const title = viewer.querySelector('h2');
   const original = viewer.querySelector('a');
   const count = certificates.length;
+  const previewSlide = createSlideTransition(certificates, 38);
+  const images = certificates.map(card => {
+    const image = card.querySelector('img').cloneNode();
+    image.alt = card.querySelector('span').textContent + '. ' + image.alt;
+    return image;
+  });
+  const fullSlide = createSlideTransition(images);
   let selected = 0;
 
   gallery.hidden = false;
@@ -429,29 +475,13 @@ function setupCertificates() {
     const card = certificates[selected];
     const label = card.querySelector('strong').textContent;
     const focusCard = list.contains(document.activeElement);
-    certificates.forEach(item => { item.inert = item !== card; });
+    previewSlide(card, viewer.open ? 0 : direction);
     if (focusCard && !viewer.open) card.focus({ preventScroll: true });
-    if (!viewer.open) {
-      if (motion.matches && direction) {
-        card.getAnimations().forEach(animation => animation.cancel());
-        card.animate([
-          { transform: 'translateX(' + direction * 6 + '%)', opacity: .2 },
-          { transform: 'none', opacity: 1 }
-        ], { duration: 320, easing: 'ease-out' });
-      }
-      return;
-    }
+    if (!viewer.open) return;
     title.textContent = label;
     original.href = card.href;
     viewer.querySelector('.cert-actions span').textContent = (selected + 1) + ' / ' + count;
-    const image = card.querySelector('img').cloneNode();
-    image.loading = 'eager';
-    image.alt = card.querySelector('span').textContent + '. ' + image.alt;
-    stage.replaceChildren(image);
-    if (direction && motion.matches) {
-      image.animate([{ transform: 'translateX(' + direction * 35 + '%)', opacity: .25 },
-        { transform: 'none', opacity: 1 }], { duration: 300, easing: 'ease-out' });
-    }
+    fullSlide(images[selected], direction);
   }
 
   certificates.forEach((card, i) => {
@@ -461,6 +491,7 @@ function setupCertificates() {
       event.preventDefault();
 
       resetEdge();
+      if (!stage.childElementCount) stage.append(...images);
       viewer.showModal();
       select(i);
     });

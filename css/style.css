@@ -587,8 +587,9 @@ summary::-webkit-details-marker { display: none }
 #certificate-viewer[open] { display: grid; grid-template-rows: auto minmax(0,1fr) auto }
 #certificate-viewer .toolbar { padding: .6rem 3%; gap: .75rem }
 #certificate-title { font-size: clamp(1.35rem, 3vw, 2rem); max-height: 19dvh; overflow: auto }
-.cert-stage { background: #391726; overflow: hidden; touch-action: pan-y pinch-zoom }
-.cert-stage img { display: block; width: 100%; height: 100%; object-fit: contain }
+.cert-stage { display: grid; grid-template: minmax(0,1fr) / minmax(0,1fr); background: #391726; overflow: hidden; touch-action: pan-y pinch-zoom }
+.cert-stage img[inert] { visibility: hidden; pointer-events: none }
+.cert-stage img { grid-area: 1 / 1; min-width: 0; min-height: 0; display: block; width: 100%; height: 100%; object-fit: contain }
 .cert-footer { justify-content: space-between; gap: .45rem; padding: .6rem 3% }
 .cert-footer a { padding: .6rem 0 }
 @media (max-width: 30rem) {
@@ -608,6 +609,7 @@ summary::-webkit-details-marker { display: none }
 
 /* One project per slide. Stacking the cards keeps the tallest card's height. */
 #projects .grid.sliding {
+  overflow: clip; overflow-clip-margin: 22px;
   display: grid; grid-template-columns: minmax(0, 1fr); gap: 0;
   touch-action: pan-y pinch-zoom;
 }
@@ -639,7 +641,6 @@ summary::-webkit-details-marker { display: none }
   #projects .project-sticker { width: 13%; height: 94px; bottom: 14px; right: 24px }
 }
 @media (prefers-reduced-motion: no-preference) {
-  #projects article:not([inert]) .project-sticker { animation: settle .55s .1s backwards }
   #projects article:hover .project-sticker { animation: swing .7s ease }
 }
 
