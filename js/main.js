@@ -312,37 +312,6 @@ function setupSwipe(stage, step) {
   });
 }
 
-function setupEdgeHover(gallery, viewer, step) {
-  // Move once per edge entry. Ignore brief crossings, touch and the open viewer.
-  let edge = 0;
-  let dwell;
-  function resetEdge() {
-    clearTimeout(dwell);
-    edge = 0;
-    delete gallery.dataset.edge;
-  }
-  gallery.addEventListener('pointermove', event => {
-    if (event.pointerType !== 'mouse' || viewer.open || event.buttons) return;
-    if (event.target.closest('.sticker-swap, .slide-arrows')) return resetEdge();
-    const bounds = gallery.getBoundingClientRect();
-    const x = event.clientX - bounds.left;
-    const zone = Math.min(115, bounds.width * .16);
-    const next = x < zone ? -1 : x > bounds.width - zone ? 1 : 0;
-    if (edge === next) return;
-    resetEdge();
-    if (!next) return;
-    edge = next;
-    gallery.dataset.edge = edge < 0 ? 'left' : 'right';
-    dwell = setTimeout(() => {
-      if (!viewer.open && !document.hidden && gallery.matches(':hover')) step(edge);
-    }, 320);
-  });
-  gallery.addEventListener('pointerleave', resetEdge);
-  gallery.addEventListener('pointerdown', resetEdge);
-  window.addEventListener('blur', resetEdge);
-  return resetEdge;
-}
-
 // The same timer rules apply to projects and certificates.
 // Keep the outgoing and incoming cards on one moving strip, including at wraparound.
 function createSlideTransition(cards, gap = 0) {
@@ -397,12 +366,11 @@ function setupProjects() {
   const cards = [...track.querySelectorAll('article')];
   const transition = createSlideTransition(cards, 26);
   const filters = area.querySelectorAll('[data-filter]');
-  const resetEdge = setupEdgeHover(track, dialog, step);
   let visible = cards;
   let index = 0;
 
   track.setAttribute('role', 'group');
-  track.setAttribute('aria-label', 'Projects. Hover near an edge, swipe, or use arrow keys to browse.');
+  track.setAttribute('aria-label', 'Projects. Use the arrow buttons, swipe, or press the arrow keys to browse.');
   track.classList.add('sliding');
   const schedule = setupPlayback(area, track, dialog, cards.length, step);
 
@@ -419,7 +387,6 @@ function setupProjects() {
 
   filters.forEach(button => {
     button.onclick = () => {
-      resetEdge();
       filters.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
       visible = cards.filter(card => button.dataset.filter === 'all' ||
         card.dataset.kind === button.dataset.filter);
@@ -429,7 +396,6 @@ function setupProjects() {
   area.addEventListener('keydown', event => {
     if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
     event.preventDefault();
-    resetEdge();
     const moveFocus = track.contains(document.activeElement);
     step(event.key === 'ArrowLeft' ? -1 : 1);
     if (moveFocus) visible[index].querySelector('.details').focus({ preventScroll: true });
@@ -464,14 +430,12 @@ function setupCertificates() {
 
   gallery.hidden = false;
   list.classList.add('enhanced');
-  list.setAttribute('aria-label', 'Certificates. Hover near an edge, swipe, or use arrow keys to browse. Press Space to pause or resume.');
+  list.setAttribute('aria-label', 'Certificates. Use the arrow buttons, swipe, or press the arrow keys to browse. Press Space to pause or resume.');
   const scheduleSlide = setupPlayback(gallery, list, viewer, count, step);
 
-  const resetEdge = setupEdgeHover(gallery, viewer, step);
   gallery.addEventListener('keydown', event => {
     if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
     event.preventDefault();
-    resetEdge();
     step(event.key === 'ArrowLeft' ? -1 : 1);
   });
 
@@ -497,7 +461,6 @@ function setupCertificates() {
       if (event.ctrlKey || event.metaKey || event.shiftKey) return;
       event.preventDefault();
 
-      resetEdge();
       if (!stage.childElementCount) stage.append(...images);
       viewer.showModal();
       select(i);
